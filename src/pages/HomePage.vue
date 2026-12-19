@@ -63,7 +63,6 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 <div class="explore">
 <button @click="jump('overview')">实践概况<ArrowDown :size="17"/></button>
 <a :href="base+'journal.html'">实践手账<ArrowUpRight :size="17"/></a>
-<RouterLink to="/chronicles">实践纪实<ArrowUpRight :size="17"/></RouterLink>
 <RouterLink to="/results">实践成果<ArrowUpRight :size="17"/></RouterLink>
 <button v-if="film" @click="jump('images')"><Play :size="16"/>观看宣传片</button>
 </div><Ridge/>
