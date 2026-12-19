@@ -21,6 +21,7 @@ const qrIndex=(name:string)=>channels.indexOf(name)
 </script>
 <template>
 <div class="voicePage">
+<div class="masthead">
 <header class="top"><div class="width">
 <RouterLink class="back" to="/"><ArrowLeft :size="17"/>返回首页</RouterLink>
 <b class="brand">琢石寻光</b>
@@ -53,6 +54,7 @@ const qrIndex=(name:string)=>channels.indexOf(name)
 <div class="social"><span>平台二维码</span><button v-for="(c,i) in channels" :key="c" @click="show('qr',i)">{{c}}</button></div>
 </div>
 </div></section>
+</div>
 
 <nav class="directory" aria-label="传音栏目"><div class="width">
 <button v-for="[id,label] in sections" :key="id" :aria-current="current===id" @click="go(id)">{{label}}</button>
@@ -158,13 +160,14 @@ const qrIndex=(name:string)=>channels.indexOf(name)
 <style scoped>
 .voicePage{background:#fffef9;color:#123d33;--green:#104e42;--gold:#9c6f24;--mist:#eaf4ed;--rule:#16443726;--muted:#47605a;min-height:100svh;padding-bottom:3vw}
 .width{width:min(88%,1320px);margin:auto}
-.top{background:#0b493d;color:#f6fff4}
-.top .width{height:84px;display:flex;align-items:center;gap:18px;font-size:15px;padding-right:92px}
-.top .brand{font:26px brush,KaiTi,serif;border-left:1px solid #ffffff60;padding-left:18px}
-.back{display:inline-flex;align-items:center;gap:7px}
-.back:hover{color:#ffe4ac}
-.meta{margin-left:auto;font-size:13px;letter-spacing:.09em;color:#cfe6d8}
-.hero{padding:34px 0 36px;background:radial-gradient(ellipse 46% 56% at 4% 4%,#f1fbf4 0%,transparent 68%),radial-gradient(ellipse 38% 50% at 96% 78%,#dcedde 0%,transparent 70%),linear-gradient(128deg,#fffef9 0%,#fbfcf4 46%,#edf6ec 100%)}
+.masthead{position:relative;background:radial-gradient(ellipse 46% 56% at 4% 4%,#f1fbf4 0%,transparent 68%),radial-gradient(ellipse 38% 50% at 96% 78%,#dcedde 0%,transparent 70%),linear-gradient(128deg,#fffef9 0%,#fbfcf4 46%,#edf6ec 100%)}
+.top{color:#1d4c41;font-size:15px}
+.top .width{height:88px;display:flex;align-items:center;gap:26px;font-size:15px;padding-right:92px}
+.top .brand{font:normal 26px brush,KaiTi,serif;border-left:1px solid #103f3d33;padding-left:24px;color:#123d33}
+.back{display:inline-flex;align-items:center;gap:7px;color:inherit}
+.back:hover{color:#0b6b5b}
+.meta{margin-left:auto;font-size:13px;letter-spacing:.09em;color:#5a766d}
+.hero{padding:34px 0 36px}
 .heroGrid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:4.5vw;align-items:center}
 .posterBox{min-width:0}
 .poster{position:relative}
@@ -269,8 +272,8 @@ h1{font:normal clamp(46px,5.4vw,78px)/1.18 var(--song);letter-spacing:.07em;colo
  .stats{display:block;overflow-x:auto;white-space:nowrap}
 }
 @media(max-width:600px){
- .top .width{height:76px;gap:13px;font-size:14px}
- .top .brand{font-size:20px;padding-left:14px}
+ .top .width{height:76px;gap:15px;font-size:14px}
+ .top .brand{font-size:20px;padding-left:15px}
  .meta{display:none}
  .hero h1{font-size:44px}
  .acct{padding:16px}
