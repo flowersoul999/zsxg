@@ -23,15 +23,15 @@ onUnmounted(pause)
 <div class="photoSet" :class="{compact}">
 <video v-if="!compact&&film" controls :src="film" preload="metadata" playsinline/>
 <div v-else class="stage">
-<button class="shot" :aria-label="'放大'+photo.title" @pointerdown="start=$event.clientX;($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId)" @pointerup="swipe" @click="!$event.detail&&open(idx)"><span class="backdrop" :style="{backgroundImage:'url('+photo.src+')'}" aria-hidden="true"/><img draggable="false" :src="photo.src" :alt="photo.title" loading="lazy"><Expand/></button>
+<button class="shot" :aria-label="'放大'+photo.title" @pointerdown="start=$event.clientX;($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId)" @pointerup="swipe" @click="!$event.detail&&open(idx)"><span class="backdrop" :style="{backgroundImage:'url('+(photo.preview||photo.src)+')'}" aria-hidden="true"/><img draggable="false" :src="photo.web||photo.src" :srcset="photo.set" :sizes="compact?'(max-width:970px) 89vw, 620px':'(max-width:700px) 92vw, 1180px'" :alt="photo.title" loading="lazy" decoding="async"><Expand/></button>
 <div class="controls"><span>{{photo.title}}</span>
 <button v-if="!compact" @click="toggle" :aria-label="playing?'暂停':'播放照片集'"><Pause v-if="playing"/><Play v-else/></button>
 <button aria-label="上一张" @click="step(-1)"><ChevronLeft/></button>{{idx+1}} / {{photos.length}}<button aria-label="下一张" @click="step(1)"><ChevronRight/></button></div>
 </div>
 <div v-if="!compact" class="stripPhotos" ref="strip" @pointerdown="begin" @pointermove="drag">
-<button v-for="(p,i) in photos" :key="p.src" @click="(!dragged||!$event.detail)&&open(i)"><img :src="p.src" :alt="p.title" draggable="false" loading="lazy"></button></div>
+<button v-for="(p,i) in photos" :key="p.src" @click="(!dragged||!$event.detail)&&open(i)"><img :src="p.thumb||p.src" :alt="p.title" draggable="false" loading="lazy" decoding="async"></button></div>
 <dialog ref="box" class="cinema" @keydown.left="step(-1)" @keydown.right="step(1)" @touchstart="start=$event.touches[0].clientX" @touchend="Math.abs(start-$event.changedTouches[0].clientX)>40&&step(start>$event.changedTouches[0].clientX?1:-1)">
-<div class="bar">{{photo.title}}<button aria-label="关闭相册" @click="box?.close()"><X/></button></div><img :src="photo.src" :alt="photo.title">
+<div class="bar">{{photo.title}}<button aria-label="关闭相册" @click="box?.close()"><X/></button></div><img :src="photo.src" :alt="photo.title" loading="lazy" decoding="async">
 <div class="bar"><button @click="step(-1)">← 上一张</button>{{idx+1}} / {{photos.length}}<button @click="step(1)">下一张 →</button></div>
 </dialog>
 </div>
@@ -41,7 +41,7 @@ onUnmounted(pause)
 .shot{width:100%;position:relative;cursor:grab;touch-action:pan-y}
 .shot img{position:relative;width:100%;height:min(52vh,550px);object-fit:contain;background:#102b26;user-select:none}
 .shot .backdrop{display:none}
-.photoSet:not(.compact) .shot .backdrop{display:block;position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(28px) brightness(.5) saturate(1.05);transform:scale(1.18)}
+.photoSet:not(.compact) .shot .backdrop{display:block;position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.55) saturate(1.06);transform:scale(1.12)}
 .photoSet:not(.compact) .shot img{background:transparent}
 .compact .shot img{height:auto;aspect-ratio:1.5;object-fit:cover}
 .shot svg{position:absolute;right:12px;top:12px;color:white;filter:drop-shadow(0 1px 3px #222)}

@@ -7,7 +7,7 @@ watch(()=>view.mode,m=>{if(m)dialog.value?.showModal();else dialog.value?.close(
 </script>
 <template>
 <dialog ref="dialog" aria-label="图片预览" @close="view.mode=''" @click.self="view.mode=''">
-<section><div class="bar"><b>{{view.mode==='qr'?'关注琢石寻光':view.title||'团队宣传海报'}}</b>
+<section v-if="view.mode"><div class="bar"><b>{{view.mode==='qr'?'关注琢石寻光':view.title||'团队宣传海报'}}</b>
 <button aria-label="关闭" @click="view.mode=''"><X/></button></div>
 <div v-if="view.mode==='qr'" class="qr">
 <div class="crop"><img :src="poster" :alt="channels[view.index]+'二维码'" :style="{left:-positions[view.index]*10+'%'}"></div>
