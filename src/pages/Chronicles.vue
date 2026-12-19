@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import {computed,ref,watch,onMounted,onUnmounted} from 'vue'
-import {useRoute} from 'vue-router'
+import {computed,nextTick,ref,watch,onMounted,onUnmounted} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Search} from 'lucide-vue-next'
 import {library,dates,stories} from '../chronicles'
 import {picture} from '../homeData'
 import {show} from '../media'
 import Archive from '../Archive.vue'
 import Field from '../Field.vue'
-const route=useRoute()
-const tabs=[['','实践历程'],['posts','实践推文'],['voices','人物访谈']]
-const view=computed(()=>String(route.query.view||''))
+const route=useRoute(),router=useRouter()
+const tabs=[['stops','实践历程'],['posts','实践推文'],['voices','人物访谈']] as const
+const active=ref('stops')
+const mast={eyebrow:'行程票根　·　推文档案　·　人物访谈',lede:`七站行程、${library.length} 篇推文与 ${stories.length} 段人物访谈按顺序排在下面——往下滑，把这一路的实践从头看到尾。`}
 const selected=computed(()=>library.find(p=>p.id===route.query.read))
 const day=ref(route.query.stop!==undefined?6:0),part=ref(0),voice=ref(0)
 const event=computed(()=>dates[day.value])
@@ -20,10 +21,33 @@ const pad=(n:number)=>String(n).padStart(2,'0')
 const ticketDate=(s:string)=>{const m=s.match(/(\d+)\s*月\s*(\d+)/);return m?m[1]+'.'+m[2]:s}
 const nextStop=computed(()=>dates[day.value+1])
 const placeLabel=computed(()=>post.value.i===8?'问卷整理教室':post.value.i===9?event.value.short:post.value.place)
-const mast=computed(()=>selected.value?{eyebrow:'推文原文　·　纪事',lede:'查看原文全文，或返回列表继续浏览其他推文。'}
- :view.value==='posts'?{eyebrow:'推文档案　·　十篇',lede:'按类别筛选，或搜索标题、正文、主编与地点，找到你想读的那一篇。'}
- :view.value==='voices'?{eyebrow:'人物访谈　·　走访与座谈',lede:'听传承人、指导老师与商户讲述他们眼中的绿松石。'}
- :{eyebrow:'行程手账　·　七站印记',lede:'每一站都留一张票根：从专家座谈到博物馆研学，七站行程、十篇推文。'})
+const targetView=()=>{const v=String(route.query.view||'');return tabs.some(t=>t[0]===v)?v:''}
+function jump(id:string,smooth=true){
+ if(id!=='stops'&&!document.getElementById(id))return
+ active.value=id
+ if(id==='stops'){scrollTo({top:0,behavior:smooth?'smooth':'auto'});return}
+ document.getElementById(id)!.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'})
+}
+function go(id:string){
+ if(selected.value||route.query.read){router.push({path:'/chronicles',query:{view:id}});return}
+ jump(id)
+}
+function spy(){
+ if(selected.value){active.value='posts';return}
+ const line=innerHeight*.42
+ let cur:string='stops'
+ for(const [id] of tabs){
+  const el=document.getElementById(id)
+  if(el&&el.getBoundingClientRect().top<=line)cur=id
+ }
+ if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur='voices'
+ active.value=cur
+}
+watch(()=>[route.query.view,route.query.read],async()=>{
+ if(route.path!=='/chronicles'||route.query.read||selected.value)return
+ const t=targetView()
+ if(t){await nextTick();requestAnimationFrame(()=>jump(t,false))}
+})
 function choose(n:number){
  day.value=n;part.value=0
 }
@@ -32,8 +56,17 @@ function centerDate(){
  if(bar&&el)bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.clientWidth)/2
 }
 watch([strip,day],centerDate,{flush:'post'})
-onMounted(()=>window.addEventListener('resize',centerDate))
-onUnmounted(()=>window.removeEventListener('resize',centerDate))
+onMounted(()=>{
+ window.addEventListener('resize',centerDate)
+ window.addEventListener('scroll',spy,{passive:true})
+ const t=targetView()
+ if(t&&!route.query.read&&!selected.value)nextTick(()=>requestAnimationFrame(()=>jump(t,false)))
+ requestAnimationFrame(spy)
+})
+onUnmounted(()=>{
+ window.removeEventListener('resize',centerDate)
+ window.removeEventListener('scroll',spy)
+})
 const category=ref('全部'),query=ref(''),latest=ref(true)
 const categories=['全部','出征纪实','实地调研','人物采访','志愿服务','文化宣传','实践总结']
 const filtered=computed(()=>{
@@ -48,7 +81,7 @@ const adjacent=computed(()=>{
 })
 const related=computed(()=>library.filter(p=>p!==selected.value).sort((a,b)=>score(b)-score(a)).slice(0,3))
 function score(p:typeof library[number]){return p.labels.filter(k=>selected.value?.labels.includes(k)).length+(p.category===selected.value?.category?1:0)}
-function link(i:number){return {path:'/chronicles',query:{view:view.value||undefined,read:library[i].id}}}
+function link(i:number){return {path:'/chronicles',query:{read:library[i].id}}}
 watch(()=>route.fullPath,()=>{
  if(route.path==='/chronicles')document.title=(selected.value?.title||'琢石纪事')+' · 琢石寻光'
 },{immediate:true,flush:'post'})
@@ -60,10 +93,12 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 <div class="width">
 <div class="mast">
 <div class="mast-copy"><span class="eyebrow">{{mast.eyebrow}}</span><h1>琢石纪事</h1><p class="lede">{{mast.lede}}</p></div>
-<nav aria-label="纪事栏目"><RouterLink v-for="[slug,label] in tabs" :key="slug" :class="{active:view===slug}" :to="{path:'/chronicles',query:{view:slug||undefined}}">{{label}}</RouterLink></nav>
 </div>
+<nav class="tabbar" aria-label="纪事栏目">
+<button v-for="[id,label] in tabs" :key="id" type="button" :class="{active:active===id}" :aria-current="active===id?'true':undefined" @click="go(id)">{{label}}</button>
+</nav>
 <article v-if="selected" :key="selected.id">
-<RouterLink class="back" :to="{path:'/chronicles',query:{view:view||undefined}}"><ArrowLeft :size="16"/>返回{{tabs.find(t=>t[0]===view)?.[1]}}</RouterLink>
+<RouterLink class="back" to="/chronicles?view=posts"><ArrowLeft :size="16"/>返回实践推文</RouterLink>
 <h2>{{selected.title}}</h2>
 <small>琢石寻Guang　·　{{selected.date}}　·　主编 {{selected.editor}}</small>
 <p class="abstract">{{selected.summary}}</p>
@@ -76,25 +111,9 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 <h3>相关阅读</h3><RouterLink class="recommend" v-for="r in related" :key="r.id" :to="link(r.i)">{{r.title}}<ArrowUpRight/></RouterLink>
 </article>
 <Archive v-else-if="String(route.query.read).endsWith('.txt')" folder="纪事"/>
-<template v-else-if="view==='posts'">
-<div class="tools"><label><Search :size="18"/><input type="search" v-model="query" aria-label="搜索推文" placeholder="搜索标题、正文、主编或地点"></label><button @click="latest=!latest">{{latest?'最新发布 ↓':'最早发布 ↑'}}</button></div>
-<div class="choices"><button v-for="c in categories" :key="c" :aria-pressed="category===c" @click="category=c">{{c}}</button></div>
-<p v-if="!filtered.length">没有匹配的推文。<button @click="category='全部';query=''">清空筛选</button></p>
-<div class="grid"><RouterLink v-for="p in filtered" :key="p.id" :to="link(p.i)">
-<img :src="p.cover" :alt="p.place" loading="lazy"><small>{{p.date}}　·　主编 {{p.editor}}</small><h3>{{p.title}}</h3><p>{{p.summary}}</p></RouterLink></div>
-<section v-if="extra"><h3>团队原创与补充资料</h3><Archive folder="纪事"/></section>
-</template>
-<template v-else-if="view==='voices'">
-<div class="choices"><button v-for="(s,i) in stories" :key="s.name" :aria-pressed="voice===i" @click="voice=i">{{s.name}}</button></div>
-<section class="spread" :key="voice">
-<button class="photoBox" @click="show('image',0,picture(story.photo),story.name)"><img :src="picture(story.photo)" :alt="story.name+'相关活动'"><Expand/></button>
-<div><small>访谈纪要　／　{{story.role}}</small><h2>{{story.title}}</h2>
-<div v-for="[title,note] in story.notes" :key="title"><h3>{{title}}</h3><p>{{note}}</p></div>
-<RouterLink class="pill" :to="link(story.post)">阅读走访记录 <ArrowUpRight/></RouterLink>
-<RouterLink v-if="voice===1" :to="link(2)">工作室交流 ↗</RouterLink></div></section>
-<p>根据团队公众号的座谈、工作室交流及市场走访记录整理，采用第三人称转述。</p>
-</template>
 <template v-else>
+<section id="stops" class="sec">
+<div class="sec-head"><span>01</span><b>实践历程</b><i></i><small>七站行程 · 票根手账</small></div>
 <div class="journey">
 <div class="tk-head"><b>行程票根</b><i></i><span>点选日期，翻看当日记录</span><em>{{pad(day+1)}} / {{pad(dates.length)}}</em></div>
 <div class="tickets" ref="strip" aria-label="行程日期">
@@ -121,8 +140,29 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 </div>
 </section>
 <div v-if="day===6" class="mapArea"><Field/></div>
-<div class="foot"><span>湖北汽车工业学院　·　2026 暑期社会实践</span><RouterLink to="/chronicles?view=posts">全部 {{library.length}} 篇推文 <ArrowRight/></RouterLink></div>
 </div>
+</section>
+<section id="posts" class="sec">
+<div class="sec-head"><span>02</span><b>实践推文</b><i></i><small>{{library.length}} 篇原文 · 分类检索</small></div>
+<div class="tools"><label><Search :size="18"/><input type="search" v-model="query" aria-label="搜索推文" placeholder="搜索标题、正文、主编或地点"></label><button @click="latest=!latest">{{latest?'最新发布 ↓':'最早发布 ↑'}}</button></div>
+<div class="choices"><button v-for="c in categories" :key="c" :aria-pressed="category===c" @click="category=c">{{c}}</button></div>
+<p v-if="!filtered.length">没有匹配的推文。<button @click="category='全部';query=''">清空筛选</button></p>
+<div class="grid"><RouterLink v-for="p in filtered" :key="p.id" :to="link(p.i)">
+<img :src="p.cover" :alt="p.place" loading="lazy"><small>{{p.date}}　·　主编 {{p.editor}}</small><h3>{{p.title}}</h3><p>{{p.summary}}</p></RouterLink></div>
+<section v-if="extra"><h3>团队原创与补充资料</h3><Archive folder="纪事"/></section>
+</section>
+<section id="voices" class="sec">
+<div class="sec-head"><span>03</span><b>人物访谈</b><i></i><small>走访与座谈纪要</small></div>
+<div class="choices"><button v-for="(s,i) in stories" :key="s.name" :aria-pressed="voice===i" @click="voice=i">{{s.name}}</button></div>
+<section class="spread" :key="voice">
+<button class="photoBox" @click="show('image',0,picture(story.photo),story.name)"><img :src="picture(story.photo)" :alt="story.name+'相关活动'"><Expand/></button>
+<div><small>访谈纪要　／　{{story.role}}</small><h2>{{story.title}}</h2>
+<div v-for="[title,note] in story.notes" :key="title"><h3>{{title}}</h3><p>{{note}}</p></div>
+<RouterLink class="pill" :to="link(story.post)">阅读走访记录 <ArrowUpRight/></RouterLink>
+<RouterLink v-if="voice===1" :to="link(2)">工作室交流 ↗</RouterLink></div></section>
+<p>根据团队公众号的座谈、工作室交流及市场走访记录整理，采用第三人称转述。</p>
+</section>
+<div class="foot"><span>湖北汽车工业学院　·　2026 暑期社会实践</span><button type="button" @click="go('posts')">全部 {{library.length}} 篇推文 <ArrowRight/></button></div>
 </template>
 </div></div>
 </template>
@@ -134,14 +174,23 @@ header .width{height:84px;display:flex;align-items:center;gap:18px}
 header b{font:26px brush,KaiTi,serif;border-left:1px solid #ffffff60;padding-left:18px}
 header a{display:inline-flex;align-items:center;gap:6px}
 header a:hover{color:#ffe4ac}
-.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:36px;padding:38px 0 22px}
+.mast{padding:38px 0 20px}
 .eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600;letter-spacing:.09em;color:#7a6230}
 .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:var(--gold)}
 h1{font:normal clamp(46px,5.4vw,78px)/1.18 var(--song);letter-spacing:.07em;color:#143f35;margin:8px 0 8px}
 .lede{font-size:15px;line-height:1.7;color:#655f4a;margin:0}
-nav{display:flex;background:#e9e2cd;padding:5px;border-radius:40px;flex:none;margin-bottom:8px}
-nav a{padding:12px 25px;border-radius:32px;font-size:15.5px;line-height:1.4;color:#5f5a45;white-space:nowrap}
-nav .active{background:var(--pine);color:#fffef9;font-weight:600}
+.tabbar{position:sticky;top:12px;z-index:30;display:flex;width:max-content;max-width:100%;margin:0 0 4px auto;padding:5px;border-radius:40px;background:#ece5d1eb;box-shadow:0 10px 26px -20px #3b2f14cc,0 0 0 1px #d8cfb680;backdrop-filter:blur(10px)}
+.tabbar button{display:flex;align-items:center;justify-content:center;padding:12px 25px;border:0;border-radius:32px;background:none;font:inherit;font-size:15.5px;line-height:1.4;color:#5f5a45;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.tabbar button:hover{color:#143f35}
+.tabbar button.active{background:var(--pine);color:#fffef9;font-weight:600}
+/* 三段式内容分区 */
+.sec{position:relative;margin-top:34px;padding-top:30px;border-top:1px dashed #cfc4a6;scroll-margin-top:82px}
+.sec:first-of-type{margin-top:16px;padding-top:0;border-top:0}
+.sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.sec-head span{font:italic 600 15px Georgia,serif;color:var(--gold);letter-spacing:.04em}
+.sec-head b{font:700 clamp(24px,2.2vw,30px)/1.3 var(--song);letter-spacing:.08em;color:#143f35}
+.sec-head i{flex:1;height:1px;min-width:20px;background:repeating-linear-gradient(90deg,#cfc4a6 0 5px,transparent 5px 11px)}
+.sec-head small{margin:0;font-size:12.5px;line-height:1.5;letter-spacing:.05em;color:#847a5e}
 /* 行程票根 */
 .tk-head{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
 .tk-head b{font:600 15px var(--song);letter-spacing:.06em;color:#143f35}
@@ -206,7 +255,9 @@ p{line-height:1.95;margin:8px 0 16px;color:#435c52}
 .choices [aria-pressed=true]{color:#fffef9;background:var(--pine);font-weight:500;border-color:var(--pine)}
 .foot,.mapArea{margin-top:40px;border-top:1px dashed #cfc4a6;padding-top:26px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:30px;font-size:14px;color:#6f6a54}
-.foot a{color:var(--pine);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.foot a,.foot button{color:var(--pine);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.foot button{border:0;background:none;padding:0;font-family:inherit;font-size:inherit;cursor:pointer}
+.foot button:hover{text-decoration:underline}
 .mapArea :deep(.split){align-items:center}
 .mapArea :deep(.map){border-radius:16px}
 .mapArea :deep(.map button){border-radius:28px;padding:10px 14px;white-space:nowrap}
@@ -243,8 +294,12 @@ article .back{display:inline-block;margin-bottom:12px}
 }
 @media(max-width:760px){
  header .width{height:76px;font-size:14px}header b{font-size:20px}
- .mast{flex-direction:column;align-items:flex-start;gap:16px;padding:26px 0 18px}
- nav{width:100%}nav a{flex:1;text-align:center;padding:11px 0;font-size:14px}
+ .mast{padding:26px 0 16px}
+ .tabbar{width:100%;top:8px}
+ .tabbar button{flex:1;padding:11px 4px;font-size:14px}
+ .sec{margin-top:28px;padding-top:24px;scroll-margin-top:68px}
+ .sec-head{gap:9px;margin-bottom:10px}
+ .sec-head small{display:none}
  .tk-head span{display:none}
  .tickets{gap:9px;padding:10px 2px 18px}
  .ticket{width:116px;padding:10px 8px 10px 19px}
