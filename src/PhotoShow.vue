@@ -23,7 +23,7 @@ onUnmounted(pause)
 <div class="photoSet" :class="{compact}">
 <video v-if="!compact&&film" controls :src="film" preload="metadata" playsinline/>
 <div v-else class="stage">
-<button class="shot" :aria-label="'放大'+photo.title" @pointerdown="start=$event.clientX;($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId)" @pointerup="swipe" @click="!$event.detail&&open(idx)"><img draggable="false" :src="photo.src" :alt="photo.title" loading="lazy"><Expand/></button>
+<button class="shot" :aria-label="'放大'+photo.title" @pointerdown="start=$event.clientX;($event.currentTarget as HTMLElement).setPointerCapture($event.pointerId)" @pointerup="swipe" @click="!$event.detail&&open(idx)"><span class="backdrop" :style="{backgroundImage:'url('+photo.src+')'}" aria-hidden="true"/><img draggable="false" :src="photo.src" :alt="photo.title" loading="lazy"><Expand/></button>
 <div class="controls"><span>{{photo.title}}</span>
 <button v-if="!compact" @click="toggle" :aria-label="playing?'暂停':'播放照片集'"><Pause v-if="playing"/><Play v-else/></button>
 <button aria-label="上一张" @click="step(-1)"><ChevronLeft/></button>{{idx+1}} / {{photos.length}}<button aria-label="下一张" @click="step(1)"><ChevronRight/></button></div>
@@ -39,7 +39,10 @@ onUnmounted(pause)
 <style scoped>
 .photoSet{min-width:0}
 .shot{width:100%;position:relative;cursor:grab;touch-action:pan-y}
-.shot img{width:100%;height:min(52vh,550px);object-fit:contain;background:#102b26;user-select:none}
+.shot img{position:relative;width:100%;height:min(52vh,550px);object-fit:contain;background:#102b26;user-select:none}
+.shot .backdrop{display:none}
+.photoSet:not(.compact) .shot .backdrop{display:block;position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(28px) brightness(.5) saturate(1.05);transform:scale(1.18)}
+.photoSet:not(.compact) .shot img{background:transparent}
 .compact .shot img{height:auto;aspect-ratio:1.5;object-fit:cover}
 .shot svg{position:absolute;right:12px;top:12px;color:white;filter:drop-shadow(0 1px 3px #222)}
 .controls,.stripPhotos{display:flex;gap:12px;align-items:center;font-size:14px}

@@ -13,11 +13,13 @@ export const stops=[
  {i:9,label:'华周壹兰车间',photo:'9-5',x:70,y:74,desc:'另一组前往华周壹兰，观察生产加工的具体工序，了解企业如何打造自己的品牌。'},
  {i:9,label:'桃花源绿松石博物馆',photo:'9-0',x:49,y:91,desc:'两组队员在竹山桃花源绿松石博物馆汇合，把沿途听到的专业术语与展柜里的矿料标本一一对照。'}
 ]
-export const photos=[['0-3','琢石寻光实践团合影'],['2-2','观摩手工雕刻'],['6-7','街头问卷调研'],['3-5','产业学院培训'],['7-0','档案馆文化课堂'],['8-1','核对问卷'],['9-5','走进生产车间'],['9-1','博物馆研学'],['2-4','与传承人座谈'],['9-0','博物馆前的队员们']].map(([id,title])=>({src:picture(id),title}))
+export const photos=[['9-1','博物馆研学'],['2-2','观摩手工雕刻'],['6-7','街头问卷调研'],['3-5','产业学院培训'],['7-0','档案馆文化课堂'],['8-1','核对问卷'],['9-5','走进生产车间'],['9-0','博物馆前的队员们'],['2-4','与传承人座谈'],['0-3','琢石寻光实践团合影']].map(([id,title])=>({src:picture(id),title}))
 const extra=import.meta.glob<string>('../资料/影像/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}',{eager:true,query:'?url',import:'default'})
 photos.unshift(...Object.entries(extra).map(([file,src])=>({src,title:file.split('/').pop()!.split('.')[0]})))
 export const film=Object.values(import.meta.glob<string>('../资料/影像/*.{mp4,MP4}',{eager:true,query:'?url',import:'default'}))[0]
-export const group=Object.values(import.meta.glob<string>('../资料/团队/*.{jpg,png,webp,jpeg,JPG,JPEG,PNG}',{eager:true,query:'?url',import:'default'}))[0]||picture('0-3')
+export const group=Object.values(import.meta.glob<string>('../资料/团队/*.{jpg,png,webp,jpeg,JPG,JPEG,PNG}',{eager:true,query:'?url',import:'default'}))[0]||picture('9-0')
+// 首页精选纪实：主推篇目与右侧三篇，改编号即可调整，不必改组件
+export const featured={lead:9,list:[[2,'2-1'],[7,'7-0'],[6,'6-7']] as [number,string][]}
 export const achievements=[
  {title:'近 500 份问卷的整理与归档',image:picture('8-1'),desc:'两轮问卷如何筛选、核对并建立电子样本库？',to:'/results?view=survey'},
  {title:'给孩子的绿松石文化课',image:picture('7-0'),desc:'在十堰市档案馆，从竹山传说讲到世界各地的镶嵌工艺。',to:read(7)},

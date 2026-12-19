@@ -78,7 +78,7 @@ onUnmounted(()=>{
  </div>
  <button v-if="away" ref="toggle" aria-controls="home-links" :aria-expanded="expanded"
   :aria-label="expanded?'收起菜单':'展开菜单'" @click="activate">
-  <X v-if="expanded" :size="19"/><Menu v-else :size="19"/><span v-if="!expanded">菜单</span>
+  <X v-if="expanded" :size="19"/><Menu v-else :size="19"/>
  </button>
 </nav>
 </template>
@@ -107,7 +107,7 @@ onUnmounted(()=>{
 .links a:is(:hover,:focus-visible){color:white}
 .links:not(:has(a:hover,a:focus-visible)) a:first-child:before,
 .links a:is(:hover,:focus-visible):before{opacity:1;transform:scale(1)}
-.summerNav button{width:88px;height:38px;padding:0;gap:8px;font-size:15px;transition:width .35s,background .2s}
+.summerNav button{width:44px;height:38px;padding:0;gap:8px;font-size:15px;transition:width .35s,background .2s}
 .open button{width:44px;background:#daebe3}
 .summerNav :focus-visible{outline:2px solid #cc8f34;outline-offset:-3px}
 @media(max-width:970px),(max-height:550px){.summerNav{display:none}}
