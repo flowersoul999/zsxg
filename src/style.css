@@ -100,14 +100,8 @@ article{font-size:16px}
 .survey button:not(.tabs button){display:flex;width:100%;gap:14px;justify-content:start;margin:22px 0}
 .survey i{height:24px;background:#38746d;transition:.4s}
 .survey i.active{background:#bb4828}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 56px}
-.gallery button{display:grid}
-.gallery img{aspect-ratio:1.5;object-fit:cover;background:#0c3130}
-.cinema{width:100vw;height:100dvh;max-width:none;max-height:none;background:#051717;color:white}
-.cinema img{height:80dvh;object-fit:contain}
-.cinema .bar{height:10dvh}
-@media(max-width:760px){.gallery{grid-template-columns:1fr}.plate{aspect-ratio:1.25}.spot{font-size:11px;padding:4px 6px}.tabs{gap:5px}}
-@media(prefers-reduced-motion:no-preference){.headline,.split,.plate,.gallery{animation:entry .55s ease-out}@keyframes entry{from{opacity:0;transform:translateY(10px)}}}
+@media(max-width:760px){.plate{aspect-ratio:1.25}.spot{font-size:11px;padding:4px 6px}.tabs{gap:5px}}
+@media(prefers-reduced-motion:no-preference){.headline,.split,.plate{animation:entry .55s ease-out}@keyframes entry{from{opacity:0;transform:translateY(10px)}}}
 .rock:has(.detail0,.detail1){overflow:hidden;border-radius:50%}
 .pin{text-shadow:0 1px 3px #000,0 1px 5px #000}
 @media(max-width:760px){
