@@ -14,7 +14,7 @@ export default createRouter({
  scrollBehavior:(to,from,saved)=>{
   if(saved)return saved
   if(to.path===from.path && to.path==='/culture')return false
-  if(to.path==='/culture' && to.query.view)return {el:'#culture-views',top:innerWidth<=900?0:sectionTop}
+  if(to.path==='/culture')return false
   if(to.path===from.path && to.path==='/chronicles'){
    if(to.query.read!==from.query.read)return {top:0}
    if((to.query.view||'')!==(from.query.view||''))return {top:0}

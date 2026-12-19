@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import {computed,ref,onMounted,onUnmounted,nextTick,defineAsyncComponent,watch} from 'vue'
+import {computed,ref,shallowRef,onMounted,onUnmounted,nextTick,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,ArrowDown,Rotate3D,MoveHorizontal,RotateCcw} from 'lucide-vue-next'
 import {show} from '../media'
 import {library} from '../chronicles'
 
-const StoneModel=defineAsyncComponent(()=>import('../components/StoneModel.vue'))
 const route=useRoute(),router=useRouter()
 const oreUrl=import.meta.env.BASE_URL+'ore.webp'
 
@@ -17,10 +16,6 @@ const caseList: {tag:string,title:string,place:string,date:string,post:number,vo
  {tag:'人才培养',title:'绿松石产业学院',place:'湖北工业职业技术学院',date:'7 月 6 日',post:3,text:'团队骨干参加绿松石产业复合型人才培训班，学习原石分级标准与手工雕刻技法，思考数字技术如何帮助传统工艺的学习与展示。'},
  {tag:'非遗传承',title:'瞿光玉工作室',place:'竹山',date:'7 月 5 日',post:2,voice:0,text:'在省级非遗传承人瞿光玉的工作台前，队员看握刀、打磨与修形，也聊手艺传承的难处与年轻人喜欢的文创样式。'},
 ]
-const page=computed(()=>{
- const n=Number(route.query.view)
- return Number.isInteger(n)&&n>=0&&n<tabs.length?n:0
-})
 
 const stages=[
  ['下渗','含铜的酸性地下水沿着岩石裂隙向下流动。'],
@@ -40,12 +35,21 @@ const quiz=[
 ] as const
 
 /* 原石观察 */
+const StoneModel=shallowRef<any>(null)
+let loading3d=false
+async function load3d(){
+ if(StoneModel.value||loading3d)return
+ loading3d=true
+ try{StoneModel.value=(await import('../components/StoneModel.vue')).default}
+ catch{fail3d()}
+ finally{loading3d=false}
+}
 const spin=ref(true),modelReady=ref(false),focus=ref(-1)
 const labels=['网状铁线','围岩']
 function toggle3d(){
  spin.value=!spin.value
  focus.value=-1
- if(spin.value)modelReady.value=false
+ if(spin.value){modelReady.value=false;load3d()}
 }
 function fail3d(){
  spin.value=false
@@ -75,14 +79,33 @@ function pick(i:number){
 function next(){q.value++;answer.value=-1}
 function reset(){q.value=0;answer.value=-1;score.value=0}
 
-/* 吸顶与滚动进度 */
+/* 吸顶、滚动进度与目录联动 */
 const masthead=ref<HTMLElement>(),stuck=ref(false)
-let raf=0
+const active=ref(0)
+let raf=0,lockUntil=0,lockTarget=-1,syncTimer=0
+const sections=()=>[...document.querySelectorAll<HTMLElement>('#culture-views > section')]
+const dirOffset=()=>innerWidth<=900?0:((document.querySelector('.directory') as HTMLElement|null)?.offsetHeight||66)
+function fromQuery(){
+ const n=Number(route.query.view)
+ return Number.isInteger(n)&&n>=0&&n<tabs.length?n:0
+}
 function measure(){
  raf=0
  stuck.value=(masthead.value?.getBoundingClientRect().bottom??1)<=1
- const el=flowEl.value,pin=pinEl.value
  animated.value=!(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<=900)
+ /* 目录高亮：哪一节的顶边越过了「吸顶目录下方 + 视野三分之一」的判定线 */
+ const els=sections()
+ if(els.length){
+  const line=scrollY+dirOffset()+Math.min(innerHeight*.34,280)
+  let idx=0
+  for(let i=0;i<els.length;i++)if(els[i].getBoundingClientRect().top+scrollY<=line)idx=i
+  const locked=performance.now()<lockUntil && lockTarget>=0 && Math.abs(scrollY-lockTarget)>2
+  if(!locked&&idx!==active.value){
+   active.value=idx
+   if(!syncTimer)syncTimer=window.setTimeout(syncQuery,160)
+  }
+ }
+ const el=flowEl.value,pin=pinEl.value
  if(!el||!pin)return
  if(!animated.value){progress.value=1;return}
  const top=parseFloat(getComputedStyle(pin).top)||0
@@ -91,30 +114,45 @@ function measure(){
  progress.value=total>0?clamp01((top-r.top)/total):1
 }
 function onScroll(){if(!raf)raf=requestAnimationFrame(measure)}
-
-function scrollToView(behavior:ScrollBehavior='smooth'){
- const el=document.getElementById('culture-views')
+function syncQuery(){
+ syncTimer=0
+ if(Number(route.query.view||0)!==active.value)
+  router.replace(active.value?{query:{view:String(active.value)}}:{query:{}})
+}
+function scrollToSection(i:number,behavior:ScrollBehavior='smooth'){
+ const el=sections()[i]
  if(!el)return
- const off=innerWidth<=900?0:66
- const y=el.getBoundingClientRect().top+scrollY-off
- if(y>off)scrollTo({top:y,behavior:behavior==='smooth'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':behavior})
+ const off=dirOffset()
+ const y=Math.max(0,el.getBoundingClientRect().top+scrollY-off)
+ const smooth=behavior==='smooth'&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(smooth&&Math.abs(y-scrollY)>4){lockTarget=y;lockUntil=performance.now()+1600}else lockTarget=-1
+ scrollTo({top:y,behavior:smooth?'smooth':'auto'})
 }
 function go(i:number){
- if(i===page.value){scrollToView();return}
- router.replace(i?{query:{view:String(i)}}:{query:{}})
- nextTick(()=>{scrollToView();measure()})
+ active.value=i
+ clearTimeout(syncTimer);syncTimer=0
+ if(Number(route.query.view||0)!==i)router.replace(i?{query:{view:String(i)}}:{query:{}})
+ scrollToSection(i)
 }
-watch(page,()=>nextTick(measure))
+watch(()=>route.query.view,()=>{
+ const q=fromQuery()
+ if(q!==active.value){active.value=q;lockTarget=-1;scrollToSection(q)}
+})
 
- onMounted(()=>{
+onMounted(async()=>{
  addEventListener('scroll',onScroll,{passive:true})
  addEventListener('resize',onScroll)
- nextTick(measure)
- })
+ load3d()
+ await nextTick()
+ const q=fromQuery()
+ if(q){active.value=q;scrollToSection(q,'auto')}
+ measure()
+})
 onUnmounted(()=>{
  removeEventListener('scroll',onScroll)
  removeEventListener('resize',onScroll)
  cancelAnimationFrame(raf)
+ clearTimeout(syncTimer)
 })
 </script>
 
@@ -146,12 +184,12 @@ onUnmounted(()=>{
 </div>
 
 <nav class="directory" aria-label="灵石文化展项">
- <button v-for="(t,i) in tabs" :key="t" :aria-current="page===i" @click="go(i)">{{t}}</button>
+ <button v-for="(t,i) in tabs" :key="t" :aria-current="active===i" @click="go(i)">{{t}}</button>
 </nav>
 
-<div id="culture-views" :key="page">
+<div id="culture-views">
 <!-- 01 原石观察 -->
-<section v-if="page===0" class="chapter observe" aria-label="原石观察">
+<section id="view-0" class="chapter observe" aria-label="原石观察">
  <div class="inner spread">
   <div class="vitrine">
    <div class="vhead">
@@ -162,7 +200,7 @@ onUnmounted(()=>{
     <i class="ring" aria-hidden="true"/>
     <template v-if="spin">
      <img class="backdrop" :class="{gone:modelReady}" src="/ore.webp" alt="" aria-hidden="true">
-     <div class="stone3d" :class="{shown:modelReady}"><StoneModel @ready="modelReady=true" @fail="fail3d"/></div>
+     <div class="stone3d" :class="{shown:modelReady}"><component :is="StoneModel" v-if="StoneModel" @ready="modelReady=true" @fail="fail3d"/></div>
     </template>
     <template v-else>
      <img class="flatStone" :class="{'f0':focus===0,'f1':focus===1}" src="/ore.webp" alt="绿松石原石，表面有深色网状铁线与褐色围岩" draggable="false">
@@ -201,7 +239,7 @@ onUnmounted(()=>{
 </section>
 
 <!-- 02 形成动画 -->
-<section v-if="page===1" class="chapter flow" ref="flowEl" aria-label="形成动画">
+<section id="view-1" class="chapter flow" ref="flowEl" aria-label="形成动画">
  <div class="flowPin" ref="pinEl">
   <div class="inner flowGrid">
    <div class="vitrine animCard">
@@ -259,7 +297,7 @@ onUnmounted(()=>{
 </section>
 
 <!-- 03 琢磨对照 -->
-<section v-if="page===2" class="chapter tint craft" aria-label="琢磨对照">
+<section id="view-2" class="chapter tint craft" aria-label="琢磨对照">
  <div class="inner spread">
   <div class="vitrine">
    <div class="vhead">
@@ -299,7 +337,7 @@ onUnmounted(()=>{
 </section>
 
 <!-- 04 历史年表 -->
-<section v-if="page===3" class="chapter history" aria-label="历史年表">
+<section id="view-3" class="chapter history" aria-label="历史年表">
  <div class="inner">
   <div class="head">
    <div>
@@ -332,7 +370,7 @@ onUnmounted(()=>{
 </section>
 
 <!-- 05 知识问答 -->
-<section v-if="page===4" class="chapter tint quiz" aria-label="知识问答">
+<section id="view-4" class="chapter tint quiz" aria-label="知识问答">
  <div class="inner">
   <div class="qcard">
    <div class="qtop">
@@ -370,7 +408,7 @@ onUnmounted(()=>{
 </section>
 
 <!-- 06 竹山松石 -->
-<section v-if="page===5" class="chapter tint zsCase" aria-label="竹山松石">
+<section id="view-5" class="chapter zsCase" aria-label="竹山松石">
  <div class="inner">
   <div class="head">
    <div>
@@ -451,10 +489,9 @@ onUnmounted(()=>{
 .directory button[aria-current=true]{color:#0f4d40;font-weight:700}
 .directory button[aria-current=true]:after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24px;height:3px;border-radius:3px;background:var(--green)}
 
-#culture-views{animation:viewIn .4s ease}
 .chapter{position:relative}
 .tint{background:var(--mist)}
-.inner{width:min(88%,1320px);margin:auto;padding:clamp(54px,6vw,96px) 0}
+.inner{width:min(88%,1320px);margin:auto;padding:clamp(48px,4.6vw,82px) 0}
 .spread{display:grid;grid-template-columns:1.14fr .86fr;gap:5vw;align-items:center}
 .copy h2{font:700 clamp(29px,2.9vw,50px)/1.35 var(--song);letter-spacing:.02em;color:#0f3b31;margin:10px 0 18px}
 .copy .lead{max-width:34em}
