@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref,watch} from 'vue'
+import {computed,ref,watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {QrCode,X,CornerUpLeft,Menu} from 'lucide-vue-next'
 import {pages} from './router'
@@ -17,6 +17,8 @@ const entries=[
  [['问卷调研','results?view=survey']],
  [['影像相册','voice']]
 ]
+const seg=computed(()=>route.path.split('/')[1]||'')
+const isCurrent=(target:string)=>route.fullPath==='/'+target
 watch(()=>route.fullPath,()=>{
  drawer.value?.close()
  document.title='琢石寻光 · '+String(route.name||'社会实践团')
@@ -27,28 +29,26 @@ watch(()=>route.fullPath,()=>{
 <button class="openNav" aria-haspopup="dialog" @click="drawer?.showModal()"><Menu :size="18"/>菜单</button>
 <dialog class="indexSheet" ref="drawer" aria-label="网站导航" @click.self="drawer?.close()">
 <div class="leaves">
-<div class="bar">
-<RouterLink to="/" @click="drawer?.close()"><CornerUpLeft :size="17"/>返回首页</RouterLink>
-<button aria-label="关闭菜单" @click="drawer?.close()"><X/></button>
-</div>
+<header class="head">
+<div class="brand"><span class="seal" aria-hidden="true">目录</span><div><b>琢石寻光</b><small>社会实践团 · 网站导览</small></div></div>
+<button class="close" aria-label="关闭菜单" @click="drawer?.close()"><X :size="17"/></button>
+</header>
 <nav aria-label="实践专题">
-<section v-for="([slug,name],i) in pages.slice(1)" :key="slug">
-<RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink>
-<div><RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" @click="drawer?.close()">{{text}}</RouterLink></div>
+<section v-for="([slug,name],i) in pages.slice(1)" :key="slug" :class="{on:seg===slug}">
+<span class="no" aria-hidden="true">{{String(i+1).padStart(2,'0')}}</span>
+<div>
+<h3><RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink></h3>
+<div class="sub"><RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink></div>
+</div>
 </section>
 </nav>
-<div class="bar"><StampBook/><button @click="show('qr',3)"><QrCode :size="17"/>关注团队</button></div>
-
+<footer class="foot">
+<RouterLink class="back" to="/" @click="drawer?.close()"><CornerUpLeft :size="15"/>返回首页</RouterLink>
+<StampBook/>
+<button class="follow" @click="drawer?.close();show('qr',3)"><QrCode :size="15"/>关注团队</button>
+</footer>
 </div>
 </dialog>
 <main><RouterView :key="route.path"/></main>
 <Viewer/>
 </template>
-
-
-
-
-
-
-
-

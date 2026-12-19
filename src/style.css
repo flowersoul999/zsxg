@@ -127,22 +127,81 @@ article{font-size:16px}
 .turn{margin-top:48px;text-align:right;font:600 18px var(--song)}
 
 body:has(dialog[open]){overflow:hidden}
-.indexSheet{width:min(510px,94vw);max-height:86dvh;margin:3vh 3vw auto auto;background:#fafaf6;border-radius:8px;box-shadow:0 12px 50px #071d2044}
-.indexSheet::backdrop{background:#00191266;backdrop-filter:blur(5px)}
-.leaves{padding:14px 28px}
-.leaves>.bar{padding:12px 0;font-size:14px}
-.leaves nav{display:block;margin:10px 0}
-.leaves nav section{display:grid;grid-template-columns:116px 1fr;align-items:baseline;border-top:1px solid #21463224;padding:18px 0}
-.leaves nav section:last-child{border-bottom:1px solid #21463224}
-.leaves nav section>a{justify-content:start;font:700 21px var(--song)}
-.leaves nav section div{display:flex;flex-wrap:wrap;gap:12px 18px;font-size:14px;color:#445e54}
-.leaves a:hover{color:var(--seal)}
-.leaves .stamps{margin:0}
+/* 导航抽屉：衬线侧抽屉（右侧整高纸面 + 虚化遮罩） */
+.indexSheet{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(512px,100vw);max-width:none;height:100dvh;max-height:none;border-radius:0;overflow:hidden;color:var(--ink);
+ background:radial-gradient(ellipse 70% 34% at 100% 0%,#ffffffb0,transparent 70%),radial-gradient(ellipse 60% 30% at 0% 100%,#e6efe1b0,transparent 72%),linear-gradient(180deg,#fbf9f2,#f4f1e6)}
+.indexSheet::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;z-index:2;background:linear-gradient(#1d6a58,#0c463a 45%,#b23f27)}
+.indexSheet::backdrop{background:#04201b78;backdrop-filter:blur(9px) saturate(.92)}
+.indexSheet[open]{animation:sheetIn .52s cubic-bezier(.2,.82,.2,1) both}
+.indexSheet[open]::backdrop{animation:veilIn .45s ease both}
+.leaves{position:relative;height:100%;display:flex;flex-direction:column;padding:34px 44px 26px 46px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.leaves .head{display:flex;align-items:center;justify-content:space-between;flex:none}
+.leaves .brand{display:flex;align-items:center;gap:14px}
+.leaves .seal{display:grid;place-items:center;width:42px;height:42px;border:2px solid var(--seal);border-radius:7px;color:var(--seal);font:700 13px/1.05 var(--song);letter-spacing:1px;writing-mode:vertical-rl;transform:rotate(-3deg);opacity:.92}
+.leaves .brand b{display:block;font:normal 27px/1.1 brush,var(--song);letter-spacing:.03em;color:#0c3a31}
+.leaves .brand small{display:block;margin-top:5px;font-size:11px;letter-spacing:.2em;color:#71877d}
+.leaves .close{width:38px;height:38px;border-radius:50%;justify-content:center;background:#eef1e7;color:#20473d}
+.leaves .close:hover{background:#0c463a;color:#f7f3e6;transform:rotate(90deg)}
+.leaves nav{display:flex;flex-direction:column;align-items:stretch;flex:1 0 auto;justify-content:center;margin:6px 0}
+.leaves nav section{position:relative;display:grid;grid-template-columns:34px 1fr;padding:19px 0;border-top:1px solid #21463221}
+.leaves nav section:last-child{border-bottom:1px solid #21463221}
+.leaves .no{padding-top:11px;font:italic 400 13px Georgia,"Times New Roman",serif;color:#a97f3c;letter-spacing:.02em}
+.leaves nav h3{margin:0;font:700 26px/1.3 var(--song);letter-spacing:.05em;color:#123f36}
+.leaves nav h3 a{color:inherit;transition:color .22s,transform .22s}
+.leaves nav .sub{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:7px;font-size:14px;color:#4d6a60}
+.leaves nav .sub a{padding:2px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .28s,color .2s}
+.leaves nav .sub a:hover{color:var(--seal);background-size:100% 1px}
+.leaves nav section.on .no{color:var(--seal)}
+.leaves nav section.on h3 a{color:#0a5a4c}
+.leaves nav section.on h3 a:after{content:'';display:inline-block;margin-left:10px;width:7px;height:7px;border-radius:50%;background:var(--seal)}
+.leaves nav .sub a.cur{color:#0a6a59;font-weight:600;background-size:100% 1px}
+.leaves nav section:not(.on) h3 a:hover{color:#0b5f51;transform:translateX(3px)}
+.leaves .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;padding-top:17px;border-top:1px dashed #21463238}
+.leaves .back{font-size:13px;color:#3a594f;gap:6px}
+.leaves .back:hover{color:var(--seal)}
+.leaves .stamps{margin:0;font-size:12.5px;color:#2d5147;letter-spacing:.02em;gap:8px}
+.leaves .stamps svg{width:16px;height:16px;color:#1d5a4c}
+.leaves .follow{padding:9px 15px;border-radius:30px;background:linear-gradient(150deg,#1d6553,#0b4438);color:#f6f2e2;font-size:12.5px;letter-spacing:.04em;gap:7px;box-shadow:0 8px 16px -8px #0b4438a6}
+.leaves .follow:hover{filter:brightness(1.1);color:#f6f2e2}
+.leaves :is(a,button):focus-visible{outline:2px solid #cc8f34;outline-offset:3px;border-radius:6px}
+.indexSheet[open] .leaves nav section{animation:rowIn .5s cubic-bezier(.2,.82,.2,1) both}
+.indexSheet[open] .leaves nav section:nth-child(2){animation-delay:.05s}
+.indexSheet[open] .leaves nav section:nth-child(3){animation-delay:.1s}
+.indexSheet[open] .leaves nav section:nth-child(4){animation-delay:.15s}
+.indexSheet[open] .leaves nav section:nth-child(5){animation-delay:.2s}
+@keyframes sheetIn{from{transform:translateX(64px);opacity:0}}
+@keyframes veilIn{from{opacity:0}}
+@keyframes rowIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){.indexSheet[open],.indexSheet[open]::backdrop,.indexSheet[open] .leaves nav section{animation:none}.leaves .close:hover{transform:none}}
 .banner a{writing-mode:horizontal-tb;height:auto}
 
 .openNav{position:fixed;z-index:6;top:calc(5vh - 12px);right:5vw;font-size:16px;color:white;mix-blend-mode:difference;padding:12px 0;gap:12px;letter-spacing:.1em}
 .openNav svg{width:27px;height:27px}
-@media(max-width:760px){.openNav{top:15px;right:6vw}.leaves{padding:12px 18px}.leaves nav section{grid-template-columns:100px 1fr}.leaves nav section>a{font-size:18px}.banner a{font-size:19px}.banner .wrap{gap:12px;padding-top:25px}.banner h1{font-size:25px}}
+@media(max-width:760px){.openNav{top:15px;right:6vw}
+ .leaves{padding:24px 24px 18px}
+ .leaves .brand{gap:12px}.leaves .seal{width:36px;height:36px;border-radius:6px;font-size:11px}
+ .leaves .brand b{font-size:23px}.leaves .brand small{font-size:10px;margin-top:4px}
+ .leaves .close{width:34px;height:34px}
+ .leaves nav section{grid-template-columns:26px 1fr;padding:15px 0}
+ .leaves .no{padding-top:8px;font-size:11px}
+ .leaves nav h3{font-size:22px}
+ .leaves nav .sub{font-size:13px;gap:3px 14px;margin-top:6px}
+ .leaves .foot{padding-top:14px}
+ .leaves .back{font-size:12px;gap:5px}
+ .leaves .stamps{font-size:12px;gap:6px}.leaves .stamps svg{width:15px;height:15px}
+ .leaves .follow{padding:8px 13px;font-size:12px;gap:6px}
+ .banner a{font-size:19px}.banner .wrap{gap:12px;padding-top:25px}.banner h1{font-size:25px}}
+@media(max-width:350px){.leaves{padding:20px 16px 14px}.leaves .foot{gap:6px}.leaves .stamps{letter-spacing:0}}
+@media(max-height:640px){
+ .leaves{padding-top:20px;padding-bottom:14px}
+ .leaves .brand b{font-size:22px}
+ .leaves nav{margin:2px 0}
+ .leaves nav section{padding:11px 0}
+ .leaves .no{padding-top:8px}
+ .leaves nav h3{font-size:21px}
+ .leaves nav .sub{margin-top:4px}
+ .leaves .foot{padding-top:12px}
+}
 
 .summerNav+.openNav{display:none}
 body:has(dialog[open]) :is(.summerNav,.openNav){visibility:hidden}
