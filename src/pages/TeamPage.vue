@@ -23,13 +23,14 @@ const currentList=computed(()=>showingLeads.value?leads:members.value)
 const person=computed(()=>currentList.value[index.value])
 const photos:Record<number,string>={1:'5-1',2:'2-2',3:'3-5',4:'4-0',5:'0-3',6:'6-7',8:'8-1',9:'9-8'}
 const slides=[
- {id:'9-0',title:'琢石寻光团队合影',label:'团队合影 · 2026 暑期社会实践'},
- {id:'0-3',title:'暑期社会实践研讨会合影',label:'研讨会合影 · 2026.06'},
- {id:'2-2',title:'在瞿光玉工作室观摩手工雕刻',label:'观摩手工雕刻 · 2026.07'},
- {id:'7-0',title:'在十堰市档案馆开展文化课堂',label:'档案馆文化课堂 · 2026.07'}
+ {id:'9-0',title:'琢石寻光团队合影',label:'团队合影 · 2026 暑期社会实践',short:'团队合影 · 2026 夏'},
+ {id:'0-3',title:'暑期社会实践研讨会合影',label:'研讨会合影 · 2026.06',short:'实践研讨会 · 2026.06'},
+ {id:'2-2',title:'在瞿光玉工作室观摩手工雕刻',label:'观摩手工雕刻 · 2026.07',short:'观摩手工雕刻 · 2026.07'},
+ {id:'7-0',title:'在十堰市档案馆开展文化课堂',label:'档案馆文化课堂 · 2026.07',short:'档案馆课堂 · 2026.07'}
 ]
 const deck=ref<HTMLElement>()
 const active=ref(0),dragging=ref(false),gliding=ref(false)
+const nextSlide=computed(()=>slides[(active.value+1)%slides.length])
 let dragId=-1,dragX=0,dragLeft=0,dragged=false,fling=0,lastX=0,lastT=0,snapTimer=0
 function stepOf(){
  const el=deck.value!
@@ -149,10 +150,15 @@ async function profile(i:number,lead=showingLeads.value){
 </div>
 <div class="stage">
 <i class="plate" aria-hidden="true"/>
+<div class="deckWrap">
 <div ref="deck" class="deck" :class="{dragging,gliding}" tabindex="0" role="region" aria-roledescription="轮播" aria-label="团队合影与实践活动照片"
 @scroll.passive="onDeckScroll" @pointerdown="deckDown" @pointermove="deckMove" @pointerup="deckUp" @pointercancel="deckUp" @click.capture="deckClick" @keydown="deckKey">
 <button v-for="(s,i) in slides" :key="s.id" type="button" class="slide" role="group" aria-roledescription="幻灯片" :aria-label="`第 ${i+1} 张，共 ${slides.length} 张：${s.title}`" @click="openSlide(s)">
 <img :src="picture(s.id)" :alt="s.title" draggable="false"><span class="chip">{{s.label}}</span><Expand/>
+</button>
+</div>
+<button type="button" class="mini" :aria-label="`下一张：${nextSlide.title}`" @click="go((active+1)%slides.length)">
+<img :key="nextSlide.id" :src="picture(nextSlide.id)" :alt="nextSlide.title" draggable="false"><span>{{nextSlide.short}}</span>
 </button>
 </div>
 <div class="deckBar">
@@ -239,6 +245,7 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .stage{position:relative;padding:10px 0 0 34px}
 .plate{position:absolute;right:-22px;top:-14px;width:74%;height:82%;border-radius:26px;background:linear-gradient(160deg,#dcecdd,#c9e2d0);transform:rotate(2.2deg);z-index:0}
 .plate:after{content:'';position:absolute;right:26px;top:22px;width:130px;height:130px;border-radius:50%;border:1.5px solid #ffffffb0}
+.deckWrap{position:relative;min-width:0}
 .deck{--peek:58px;--gap:12px;position:relative;z-index:2;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:6px;scrollbar-width:none;padding:6px 6px 28px;margin:-6px -6px -12px;border-radius:24px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .deck::-webkit-scrollbar{display:none}
 .deck:is(.dragging,.gliding){scroll-snap-type:none}
@@ -249,7 +256,7 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .slide img{width:100%;aspect-ratio:1.42;object-fit:cover;pointer-events:none;transition:transform .6s}
 .slide:hover img{transform:scale(1.03)}
 .slide:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 60%,#06271e6b)}
-.chip{position:absolute;z-index:2;left:14px;bottom:14px;color:#fff;font-size:13px;letter-spacing:.06em;white-space:nowrap;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px);padding:9px 15px;border-radius:30px}
+.chip{position:absolute;z-index:2;left:14px;top:14px;color:#fff;font-size:13px;letter-spacing:.06em;white-space:nowrap;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px);padding:9px 15px;border-radius:30px}
 .slide svg{position:absolute;z-index:2;right:12px;bottom:12px;width:40px;height:40px;padding:10px;border-radius:50%;color:#fff;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px)}
 .deckBar{position:relative;z-index:2;display:flex;align-items:center;gap:16px;margin-top:16px}
 .pips{display:flex;align-items:center;gap:6px}
@@ -265,6 +272,12 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .deckNav button:hover:not(:disabled){background:var(--green);border-color:var(--green);color:#fffef9}
 .deckNav button:disabled{opacity:.35;cursor:default}
 .deckNav svg{width:18px;height:18px}
+.mini{position:absolute;z-index:3;left:-40px;bottom:14px;width:clamp(150px,15vw,206px);display:block;text-align:left;padding:0 0 4px;border:6px solid #fffef9;border-radius:14px;overflow:hidden;background:#fffef9;box-shadow:0 22px 40px -16px #0c3a2d66;transform:rotate(-3deg);cursor:pointer}
+.mini:hover{transform:rotate(-3deg) translateY(-5px)}
+.mini img{display:block;width:100%;aspect-ratio:1.38;object-fit:cover;border-radius:8px;transition:transform .5s;animation:miniIn .42s ease both}
+.mini:hover img{transform:scale(1.05)}
+.mini span{display:block;font-size:12px;color:#56736a;letter-spacing:.04em;padding:7px 4px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes miniIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
 .directory{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-evenly;flex-wrap:nowrap;gap:0;min-height:66px;background:#fffef9f2;backdrop-filter:blur(14px);border-top:1px solid #dfe9dc;border-bottom:1px solid #dfe9dc;padding:0 5%;transition:padding-right .3s}
 @media(min-width:901px){
  .directory{position:sticky;top:0}
@@ -374,7 +387,10 @@ dialog{width:min(94vw,480px);border-radius:20px}
  .deck{--peek:34px;--gap:10px;padding:4px 4px 22px;margin:-4px -4px -8px;scroll-padding-left:4px}
  .slide{border-width:5px;border-radius:16px}
  .slide svg{width:34px;height:34px;padding:8px;right:8px;bottom:8px}
- .chip{font-size:11px;padding:7px 11px;left:10px;bottom:10px}
+ .chip{font-size:11px;padding:7px 11px;left:10px;top:10px}
+ .mini{left:-12px;bottom:10px;width:clamp(112px,31vw,148px);border-width:4px;border-radius:12px}
+ .mini img{border-radius:6px}
+ .mini span{font-size:10px;padding:5px 3px 2px}
  .deckBar{gap:10px;margin-top:12px}
  .pips button{width:16px;height:16px}
  .pips button[aria-current=true]{width:28px}
@@ -389,7 +405,7 @@ dialog{width:min(94vw,480px);border-radius:20px}
  .steps time{font-size:14px}.bio{padding:20px}.social button{padding:9px 10px}
  .scene span{font-size:13px;right:9px;bottom:10px}
 }
-@media(prefers-reduced-motion:reduce){.team *{transition:none}}
+@media(prefers-reduced-motion:reduce){.team *{transition:none}.mini img{animation:none}}
 </style>
 <style>
 body:has(.team) .openNav{top:20px;right:5%;mix-blend-mode:normal;color:#103e34;background:#fffffff2;border:1px solid #103f3d14;border-radius:30px;box-shadow:0 4px 18px #092e251c;padding:11px 17px;gap:8px;transition:top .3s,background .2s}
