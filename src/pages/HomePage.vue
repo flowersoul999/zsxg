@@ -14,9 +14,9 @@ const entry=computed(()=>posts[point.value.i])
 const stats=ref<HTMLElement>(),rail=ref<HTMLElement>(),meta=ref<HTMLElement>()
 const current=ref(0)
 const metrics=[
- ['实践天数',7,'天','推文记载的活动日，含筹备'],
+ ['实践天数',18,'天','推文记载的活动日，含筹备'],
  ['团队成员',15,'名','学生成员，另有 6 位导师与顾问'],
- ['走访单位',3,'处','麻家渡商户、华周壹兰、博物馆'],
+ ['走访单位','10+','处','麻家渡商户、华周壹兰、博物馆等走访点'],
  ['有效问卷',500,'份','两轮问卷合计'],
  ['原创作品',posts.length,'篇','本站收录的原创推文']
 ] as const
@@ -87,7 +87,7 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 </div>
 <div class="metrics" ref="stats">
 <div v-for="([name,value,unit,hint],i) in metrics" :key="name"><span>{{name}}</span>
-<strong v-if="value"><em v-if="i===3">近</em>{{Math.round(value*progress)}}<em>{{unit}}</em></strong><strong v-else>—</strong>
+<strong v-if="value"><em v-if="i===3">近</em>{{typeof value==='number'?Math.round(value*progress):value}}<em>{{unit}}</em></strong><strong v-else>—</strong>
 <span>{{hint}}</span></div></div>
 </div></section>
 
