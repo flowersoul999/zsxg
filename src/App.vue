@@ -2,7 +2,7 @@
 import {computed,ref,watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {QrCode,X,CornerUpLeft,Menu} from 'lucide-vue-next'
-import {pages} from './router'
+import {pages,reloadNotice} from './router'
 import StampBook from './Stamp.vue'
 import Viewer from './Viewer.vue'
 import {show} from './media'
@@ -31,12 +31,13 @@ watch(()=>route.fullPath,()=>{
 <dialog class="indexSheet" ref="drawer" aria-label="网站导航" @click.self="drawer?.close()">
 <div class="leaves">
 <div class="top"><span class="cap"><i></i>目录</span><button class="close" aria-label="关闭菜单" @click="drawer?.close()"><X :size="15"/></button></div>
-<RouterLink class="back" to="/" @click="drawer?.close()"><CornerUpLeft :size="15"/>返回首页</RouterLink>
+<p v-if="reloadNotice" class="notice" role="status">{{reloadNotice}}</p>
+<RouterLink class="back" to="/"><CornerUpLeft :size="15"/>返回首页</RouterLink>
 <div v-for="([slug,name],i) in pages.slice(1)" :key="slug" class="grp" :class="{on:seg===slug}">
-<h3><RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink></h3>
+<h3><RouterLink :to="'/'+slug">{{name}}</RouterLink></h3>
 <div class="chips">
 <a v-if="slug==='chronicles'" :href="journalUrl" @click="drawer?.close()">实践手账</a>
-<RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink>
+<RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}">{{text}}</RouterLink>
 </div>
 </div>
 <footer class="foot">

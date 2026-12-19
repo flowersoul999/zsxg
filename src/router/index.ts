@@ -1,4 +1,5 @@
 import {createRouter,createWebHistory} from 'vue-router'
+import {ref} from 'vue'
 import Home from '../pages/HomePage.vue'
 export const pages = [
  ['','首页',''],['team','寻光团队','认识实践团与我们的选题'],
@@ -16,7 +17,7 @@ if(typeof window!=='undefined' && window.location.hash.startsWith('#/')){
 }
 
 const sectionTop=66
-export default createRouter({
+const router=createRouter({
  history:createWebHistory(base),
  routes:[...pages.map(([slug,title])=>({path:'/'+slug,name:title,component:slug===''?Home:slug==='chronicles'?()=>import('../pages/Chronicles.vue'):slug==='team'?()=>import('../pages/TeamPage.vue'):slug==='culture'?()=>import('../pages/CulturePage.vue'):slug==='results'?()=>import('../pages/ResultsPage.vue'):()=>import('../pages/VoicePage.vue')})),{path:'/:pathMatch(.*)*',redirect:'/'}],
  scrollBehavior:(to,from,saved)=>{
@@ -36,3 +37,34 @@ export default createRouter({
   return {top:0}
  }
 })
+
+/* 页面分包加载失败兜底：GitHub Pages 对 index.html 固定 max-age=600，新版本部署后旧 HTML 引用的分包哈希已被删除 → 404，
+   vue-router 静默中止导航，表现为「点按钮没反应」。此时整页跳到目标地址（带 r 时间戳绕开 HTML 缓存），10 秒内只自动重试一次防止死循环。 */
+export const reloadNotice=ref('')
+const RELOAD_KEY='zsxg:chunk-reload'
+const CHUNK_ERROR=/Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|Loading chunk [\w-]+ failed|Unable to preload CSS|ChunkLoadError/i
+export function isChunkError(err:unknown){
+ const msg=err instanceof Error?err.message:String(err||'')
+ return CHUNK_ERROR.test(msg)
+}
+export function hardReload(fullPath?:string){
+ const now=Date.now()
+ let last=0
+ try{last=Number(sessionStorage.getItem(RELOAD_KEY)||0)}catch{}
+ if(now-last<10000){
+  reloadNotice.value='页面刚刚更新过，请手动刷新后重试。'
+  return false
+ }
+ try{sessionStorage.setItem(RELOAD_KEY,String(now))}catch{}
+ reloadNotice.value='页面已更新，正在重新加载…'
+ let url:URL
+ if(fullPath!==undefined)url=new URL(router.options.history.createHref(fullPath),location.origin)
+ else url=new URL(location.href)
+ url.searchParams.set('r',String(now))
+ location.replace(url.pathname+url.search+url.hash)
+ return true
+}
+router.onError((err,to)=>{
+ if(isChunkError(err)&&!hardReload(to?.fullPath))console.error(err)
+})
+export default router

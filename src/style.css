@@ -153,6 +153,7 @@ body:has(dialog[open]){overflow:hidden}
 .leaves .chips a:hover{background:#d5e4d6;color:#0a4f43}
 .leaves .chips a.cur{background:#124f43;color:#f7f3e2;box-shadow:0 4px 10px -4px #124f4373}
 .leaves .chips a.cur:hover{background:#0c4439;color:#f7f3e2}
+.leaves .notice{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:#fff1dc;color:#8a4b12;font-size:12.5px;line-height:1.5;animation:none}
 .leaves .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding-top:13px;border-top:1px solid #21463224}
 .leaves .stamps{margin:0;gap:7px;font-size:12.5px;color:#2d5147;letter-spacing:.01em}
 .leaves .stamps>svg{width:16px;height:16px;color:#1d5a4c}
