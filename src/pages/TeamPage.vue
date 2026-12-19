@@ -8,11 +8,14 @@ import {poster,show,channels,positions} from '../media'
 import posts from '../posts.json'
 import Archive from '../Archive.vue'
 const chapters=['团队介绍','宣传海报','选题背景','团队成员','出发之前']
+const viewIndex:Record<string,number>={intro:0,poster:1,background:2,roster:3,before:4}
 const route=useRoute()
 watch(()=>route.query.view,async v=>{
- if(route.path!=='/team'||v!=='roster')return
+ if(route.path!=='/team')return
+ const i=viewIndex[String(v??'')]
+ if(i===undefined)return
  await nextTick()
- setTimeout(()=>jump(3),160)
+ setTimeout(()=>jump(i),160)
 },{immediate:true})
 const questions=[
  ['为什么走进竹山？','在麻家渡，队员可以走进商铺听经营者讲家业传承，再到车间观察加工，最后到博物馆对照标本。同一种材料，在三处地方有三种讲法。','9-8',9],

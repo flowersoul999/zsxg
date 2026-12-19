@@ -33,6 +33,7 @@ const router=createRouter({
    const v=String(to.query.view)==='survey'?'research':String(to.query.view)
    return v==='overview'?{top:0}:{el:'#'+v,top:sectionTop}
   }
+  if(to.path==='/team' && to.query.view)return false
   if(to.path==='/voice' && to.query.view)return {el:'#'+String(to.query.view),top:sectionTop}
   return {top:0}
  }
