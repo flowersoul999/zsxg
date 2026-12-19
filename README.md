@@ -32,6 +32,6 @@ npm run build    # 生产构建
 npm run preview  # 预览构建产物
 ```
 
-部署通过 `.github/workflows/deploy.yml` 的 GitHub Actions 自动完成，推送到 `main` 分支后重新构建并发布。
+部署通过 `.github/workflows/deploy.yml` 的 GitHub Actions 自动完成，推送到 `main` 分支后重新构建并发布到 GitHub Pages。线上域名为 `https://zhuoshixunguang.com`（`public/CNAME` 声明），由 Cloudflare 前置做 CDN 加速，GitHub Pages 仅作源站；不要改回 `/zsxg/` 子路径。GitHub 仓库设置里的 Custom domain 需填 `zhuoshixunguang.com`。
 
 > 早期单页版本见 [`zhuoshixunguang`](https://github.com/flowersoul999/zhuoshixunguang)。
