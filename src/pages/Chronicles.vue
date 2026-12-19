@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,nextTick,ref,watch,onMounted,onUnmounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
-import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Search} from 'lucide-vue-next'
+import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,Expand,Search} from 'lucide-vue-next'
 import {library,dates,stories,outcomeFor} from '../chronicles'
 import {picture} from '../homeData'
 import {show} from '../media'
@@ -9,13 +9,15 @@ import Archive from '../Archive.vue'
 const route=useRoute(),router=useRouter()
 const tabs=[['stops','实践历程'],['posts','实践推文'],['voices','人物访谈']] as const
 const active=ref('stops')
-const mast={eyebrow:'行程票根　·　推文档案　·　人物访谈',lede:`七站行程、${library.length} 篇推文与 ${stories.length} 段人物访谈按顺序排在下面——往下滑，把这一路的实践从头看到尾。`}
+const base=import.meta.env.BASE_URL
+const mast={eyebrow:'行程票根　·　推文档案　·　人物访谈',lede:`从十堰到竹山，沿着七站行程，读 ${library.length} 篇实践推文和 ${stories.length} 段人物访谈。`}
 const selected=computed(()=>library.find(p=>p.id===route.query.read))
 const outcome=computed(()=>selected.value?outcomeFor(selected.value.id):undefined)
 const day=computed(()=>{const n=Number(route.query.stop);return route.query.stop!==undefined&&Number.isInteger(n)&&n>=0&&n<dates.length?n:0})
 const event=computed(()=>dates[day.value])
 const part=computed(()=>{const n=Number(route.query.part);return Number.isInteger(n)&&n>=0&&n<event.value.items.length?n:0})
 const post=computed(()=>library[event.value.items[part.value]])
+const stopJournal=computed(()=>base+'journal.html?stop='+day.value+'&part='+part.value)
 const voice=computed(()=>{const n=Number(route.query.voice);return Number.isInteger(n)&&n>=0&&n<stories.length?n:0})
 const story=computed(()=>stories[voice.value])
 const strip=ref<HTMLElement>()
@@ -132,6 +134,10 @@ watch(()=>route.fullPath,()=>{
 <div class="width">
 <div class="mast">
 <div class="mast-copy"><span class="eyebrow">{{mast.eyebrow}}</span><h1>琢石纪事</h1><p class="lede">{{mast.lede}}</p></div>
+<a class="journal-preview" :href="base+'journal.html?from=chronicles'">
+<img :src="base+'journal-preview.webp'" alt="" width="200" height="136">
+<span><strong>翻开实践手账 <ArrowUpRight :size="17"/></strong><small>28 页手绘图记</small></span>
+</a>
 </div>
 <nav class="tabbar" aria-label="纪事栏目">
 <button v-for="[id,label] in tabs" :key="id" type="button" :class="{active:active===id}" :aria-current="active===id?'true':undefined" @click="go(id)">{{label}}</button>
@@ -177,6 +183,7 @@ watch(()=>route.fullPath,()=>{
 <div class="gain"><b>01</b><div><strong>实践收获</strong><p>{{post.detail}}</p></div></div>
 <div class="actions">
 <RouterLink class="pill" :to="activityLink(post.i)">查看完整活动记录 <ArrowUpRight/></RouterLink>
+<a class="journal-stop" :href="stopJournal"><BookOpen :size="17"/>{{post.i===6?'翻看街访手账':'翻到这一天'}}</a>
 <button v-if="nextStop" class="next" @click="choose(day+1)"><small>下一站</small><span>{{ticketDate(nextStop.day)}}　{{nextStop.short}}　→</span></button>
 </div>
 </div>
@@ -225,7 +232,25 @@ header .width{height:84px;display:flex;align-items:center;gap:18px}
 header b{font:26px brush,KaiTi,serif;border-left:1px solid #ffffff60;padding-left:18px}
 header a{display:inline-flex;align-items:center;gap:6px}
 header a:hover{color:#ffe4ac}
-.mast{padding:38px 0 20px}
+.mast{padding:38px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.journal-preview,.journal-stop,.journal-preview strong{display:inline-flex;align-items:center;gap:7px;color:var(--pine)}
+.journal-preview{gap:16px;flex:none;align-self:center;text-decoration:none;padding-right:1vw}
+.journal-preview img{width:clamp(140px,15vw,214px);height:auto;transform:rotate(-6deg);filter:drop-shadow(0 8px 6px #48291330)}
+.journal-preview strong{font:700 19px var(--song)}
+.journal-preview small{display:block;color:#756039;margin:6px 0 0;font-size:13px;letter-spacing:.08em}
+.journal-stop{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#b5872f}
+.journal-preview:hover strong,.journal-stop:hover{color:#8f4e25}
+@media(prefers-reduced-motion:no-preference){
+ .journal-preview img{transition:transform .25s}
+ .journal-preview:hover img,.journal-preview:focus-visible img{transform:rotate(-2deg) translateY(-4px)}
+}
+@media(max-width:760px){
+ .mast{flex-direction:column;align-items:flex-start;gap:14px}
+ .journal-preview{align-self:flex-start;gap:13px}
+ .journal-preview img{width:105px}
+ .journal-preview strong{font-size:17px}
+ .journal-preview small{font-size:12px}
+}
 .eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600;letter-spacing:.09em;color:#7a6230}
 .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:var(--gold)}
 h1{font:normal clamp(46px,5.4vw,78px)/1.18 var(--song);letter-spacing:.07em;color:#143f35;margin:8px 0 8px}

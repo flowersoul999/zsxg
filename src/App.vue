@@ -10,6 +10,7 @@ import {show} from './media'
 import HomeNav from './HomeNav.vue'
 const route=useRoute()
 const drawer=ref<HTMLDialogElement>()
+const journalUrl=import.meta.env.BASE_URL+'journal.html'
 const entries=[
  [['互动海报','team'],['团队成员','team?view=roster']],
  [['原石观察','culture'],['形成动画','culture?view=1'],['琢磨对照','culture?view=2'],['历史年表','culture?view=3'],['知识问答','culture?view=4'],['竹山松石','culture?view=5']],
@@ -33,7 +34,10 @@ watch(()=>route.fullPath,()=>{
 <RouterLink class="back" to="/" @click="drawer?.close()"><CornerUpLeft :size="15"/>返回首页</RouterLink>
 <div v-for="([slug,name],i) in pages.slice(1)" :key="slug" class="grp" :class="{on:seg===slug}">
 <h3><RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink></h3>
-<div class="chips"><RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink></div>
+<div class="chips">
+<a v-if="slug==='chronicles'" :href="journalUrl" @click="drawer?.close()">实践手账</a>
+<RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink>
+</div>
 </div>
 <footer class="foot">
 <StampBook/>

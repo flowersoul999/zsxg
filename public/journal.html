@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>琢石寻光 · 竹山绿松石社会实践手账</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#154c46;--red:#b34b32;--hand:STXingkai,"华文行楷",KaiTi,serif;--paper:#fcf8e9}
+body{margin:0;color:#faf4db;background:radial-gradient(ellipse at 36% 10%,#406961,transparent 74%),#112e2b;font:15px system-ui;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:72px 1fr 86px;align-items:center}
+body:after,.leaf:after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.65' d='M0 0h180v180H0z'/%3E%3C/svg%3E");opacity:.16}
+body:after{position:fixed}
+button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;text-decoration:none}
+button:hover,a:hover{color:#f7cb81}
+button:disabled{opacity:.32;cursor:default}
+header,footer,header div,header button,header a{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;padding:0 4vw;font-size:14px;letter-spacing:2px}
+header div{gap:26px}
+header svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#music[aria-pressed=true]{color:#ffce82}
+footer{justify-content:center;gap:24px}
+footer button{height:44px;min-width:44px}
+.arrow{border:1px solid #eee7cd77;border-radius:50%;font-size:23px}
+#count{min-width:144px;letter-spacing:2px;font-size:14px}
+main{width:min(78vw,104svh,1160px);margin:20px auto 32px;position:relative;aspect-ratio:1.49;perspective:2200px;container-type:inline-size;touch-action:pan-y pinch-zoom}
+main:before{content:"";position:absolute;inset:-1.25% -1.05% -2.45%;background:#965732;border:3px solid #743d22;border-radius:2.2cqw;outline:1px dashed #f0bd7f;outline-offset:-6px;box-shadow:inset 0 0 10px #52230e,0 4px #462a1c,0 12px 14px #001a18aa,0 32px 60px #00120ed9}
+#ribbon{position:absolute;bottom:-6%;left:55%;background:linear-gradient(90deg,#893027,#ca5341,#922d23);width:2.3%;height:8%;clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);transform:rotate(-5deg)}
+#tabs{position:absolute;left:99%;top:9%;display:grid;gap:1.25cqw}
+#tabs button{writing-mode:vertical-rl;letter-spacing:.4em;padding:1.5cqw 1cqw 1.05cqw 2cqw;font: bold 1.5cqw KaiTi,serif;letter-spacing:.3em;border-radius:0 .75cqw .75cqw 0;box-shadow:2px 3px 5px #10201b88;transition:transform .25s;background:#edba68;color:#54371c}
+#tabs button:nth-child(2){background:#83bdb3;color:#103b32}
+#tabs button:nth-child(3){background:#db8061;color:#432014}
+#tabs button:nth-child(4){background:#bbcb93;color:#253920}
+#tabs button:is(:hover,[aria-current=true]){transform:translateX(.7cqw)}
+.leaf{position:absolute;top:0;width:50%;height:100%;overflow:hidden;background-color:var(--paper);background-image:linear-gradient(#9787601a 1px,transparent 1px),linear-gradient(90deg,#9787601a 1px,transparent 1px);background-size:1.54cqw 1.54cqw;color:#303e39;font:2cqw/1.54 KaiTi,STKaiti,"Kaiti SC",serif;padding:3.6cqw 4cqw;border-radius:1.6cqw .3cqw .4cqw 1.1cqw;box-shadow:0 2px #c1b494,0 4px #eee4cf,0 6px #ad9e80,0 8px #f1ecd9,0 10px #8e7f62;transform-origin:right;backface-visibility:hidden}
+.right{left:50%;border-radius:.3cqw 1.6cqw 1.1cqw .4cqw;transform-origin:left}
+.leaf:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#b5a28055,transparent 4%,transparent 83%,#94764c10 89%,#82623839 97%,#4a361b65);pointer-events:none;z-index:2}
+.right:before{transform:scaleX(-1)}
+.leaf:after{opacity:.23;mix-blend-mode:multiply}
+.line{display:flex;align-items:baseline;justify-content:space-between;color:var(--ink);font:bold 1.65cqw KaiTi,serif;border-bottom:1px solid #5f847689;padding-bottom:.8cqw}
+.line b{font:italic 2.1cqw Georgia;color:var(--red)}
+h1,h2,p{margin:0}
+h1,h2{font:normal 4.25cqw/1.25 var(--hand);color:var(--ink);margin:2.4cqw 0 1.55cqw}
+.cover{text-align:center;position:relative;z-index:1}
+.cover h1{font-size:9.25cqw;letter-spacing:.25cqw;margin:5.4cqw 0 1.2cqw;transform:rotate(-4deg)}
+.cover h1:after{content:"";display:block;width:78%;height:1.3cqw;margin:auto;border-top:.38cqw solid #da9d40;border-radius:50%}
+.cover p{font-size:2.25cqw;letter-spacing:.32cqw}
+.cover small{display:block;margin-top:1.2cqw;font-size:1.68cqw}
+.land{position:absolute;left:0;bottom:0;width:100%;height:49%;object-fit:cover;object-position:75%;mask-image:linear-gradient(transparent,#000 32%);mix-blend-mode:multiply}
+.seal{position:absolute;bottom:5cqw;left:4cqw;font:2.3cqw/1 var(--hand);padding:.38cqw;color:var(--red);border:.22cqw solid;border-radius:.4cqw;outline:1px solid;outline-offset:.22cqw;transform:rotate(-7deg)}
+.photo{display:block;position:relative;width:94%;background:#fffef7;box-shadow:0 .2cqw .58cqw #45260552;padding:1cqw 1cqw .6cqw;transform:rotate(-2.6deg);margin:3.6cqw auto 2.5cqw;font-size:1.7cqw;cursor:zoom-in}
+.photo:hover{color:var(--ink);transform:rotate(0)}
+.photo img{display:block;width:100%;height:23cqw;object-fit:cover;margin-bottom:.45cqw}
+.photo:before{content:"";position:absolute;left:32%;top:-1cqw;width:36%;height:2.8cqw;background:repeating-linear-gradient(45deg,#e4c384b8 0 5px,#efd7a6bb 5px 10px);transform:rotate(4deg)}
+.right .photo{transform:rotate(2deg)}
+.memo{margin-top:2.6cqw;background:#f7e6a9;box-shadow:.12cqw .26cqw .4cqw #90724144;padding:1.35cqw 1.8cqw;transform:rotate(-1deg);font-size:1.92cqw}
+.memo b{color:var(--red);display:block;margin-bottom:.25cqw}
+.folio{position:absolute;bottom:1.5cqw;left:4cqw;font:italic 1.4cqw Georgia;color:#766f58}
+.right .folio{left:auto;right:4cqw}
+.route{width:100%;display:block;height:6.5cqw;margin-top:.65cqw;color:var(--ink)}
+dialog{border:0;background:var(--paper);color:var(--ink);padding:24px;width:min(420px,92vw);border-radius:8px}
+dialog::backdrop{background:#031715c9}
+dialog button:hover{color:var(--red)}
+#toc button{display:flex;justify-content:space-between;width:100%;border-bottom:1px dashed #a69d82;padding:11px 0}
+dialog strong{font:30px var(--hand)}
+.close{float:right;font-size:26px;padding:0 5px}
+#zoom{width:fit-content;padding:8px;text-align:center}
+#zoom img{display:block;max-width:86vw;max-height:76svh;margin-bottom:8px}
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
+body{grid-template-rows:64px 1fr 78px}
+header{font-size:13px;letter-spacing:0}header div{gap:14px}
+main{width:min(168vw,119svh);justify-self:center;margin:16px 0 24px;left:-2.75vw}
+.leaf{left:25%;transform-origin:center}
+main:before{left:23.6%;right:23.6%}
+#tabs{left:74%}
+#ribbon{left:60%}
+}
+@media(max-height:620px) and (orientation:landscape){body{grid-template-rows:45px 1fr 52px}main{width:min(75vw,103svh);margin:10px auto 15px}}
+html,body{overflow-x:clip}
+#write{min-width:4em;justify-content:center}
+@media(max-width:520px){header div{gap:10px}header button svg{display:none}header{font-size:12px}}
+.turn{position:absolute;inset:0;pointer-events:none;z-index:5}
+
+
+.turn>.leaf{isolation:isolate}
+
+
+.shadow{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#321b0977,transparent)}
+.unwritten{opacity:0}
+#pages{position:absolute;inset:0;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#pages img{-webkit-user-drag:none;pointer-events:none}
+#pages.dragging,#pages.dragging *{cursor:grabbing}
+.scene{display:block;width:100%;height:19cqw;margin:1.2cqw auto 2cqw}
+#pages.drawing .scene{animation:draw 1.7s ease both}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.print{display:flex;align-items:center;gap:2.5cqw;margin:2.4cqw 0 1.6cqw}
+.print .photo{width:43%;margin:0;padding:.65cqw;font-size:1.44cqw;line-height:1.35;flex:none}
+.print .photo img{height:10.4cqw}
+.print .photo:before{height:1.6cqw;top:-.7cqw}
+.print aside{font:1.85cqw/1.5 KaiTi,serif;transform:rotate(-2deg);color:var(--ink)}
+.print aside b{display:block;color:var(--red);margin-bottom:.4cqw}
+
+#hint{font-size:12px;letter-spacing:1px;opacity:.85;position:absolute;bottom:4px;left:0;right:0;text-align:center}
+footer{position:relative;padding-bottom:14px}
+#toc button{padding:8px 0}
+@media(max-height:620px){#hint{display:none}footer{padding:0}}
+#notes{width:min(540px,94vw);line-height:1.8}
+#notes section p{margin-top:1em;color:#2e413a}
+#notes h3{margin-bottom:0}
+#notes time{font-size:13px;color:#985338}
+button.memo{display:block;width:100%;text-align:left;line-height:1.55}
+button.memo:hover{color:#783d21;transform:rotate(0)}
+button.memo b{display:flex;justify-content:space-between}
+button.memo b span{font-size:1.6cqw}
+@media(prefers-reduced-motion:no-preference){
+#pages .scene .steam{animation:steam 3s ease-in-out infinite}
+#pages .scene .spin{transform-origin:0 0;animation:spin 9s linear infinite}
+#pages .scene .glint{animation:glint 3s ease-in-out infinite}
+#pages.drawing .scene path[fill="none"]{stroke-dasharray:520;animation:trace 2.2s ease both}
+}
+@keyframes steam{50%{transform:translateY(-6px);opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glint{50%{opacity:.35}}
+@keyframes trace{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}
+.surface{position:absolute;left:-25%;top:-30%;width:150%;height:160%;pointer-events:none}
+.postmark{position:absolute;bottom:3.4cqw;right:4cqw;width:12cqw;transform:rotate(-13deg);color:var(--accent);opacity:.78}
+.leaf>.photo.extra{position:absolute;bottom:4.3cqw;left:5cqw;width:17cqw;margin:0;padding:.55cqw;font-size:1.38cqw;line-height:1.25;transform:rotate(-4deg)}
+.leaf>.photo.extra img{height:9.6cqw;object-position:50% 40%;margin-bottom:.32cqw}
+.leaf>.photo.extra:before{height:1.5cqw;top:-.7cqw}
+.wide.ch7>.photo.extra,.wide.ch13>.photo.extra{bottom:25.1cqw;transform:rotate(3deg)}
+.wide.ch13>.photo.extra{width:19.5cqw}
+.leaf>.photo.extra:hover{transform:rotate(0)}
+.leaf{--accent:#ca4127;--ink:#074f57}
+.leaf h2,.leaf .line b,.leaf .print aside b{color:var(--accent)}
+.leaf .memo{background:var(--tape,#ffdb6c);box-shadow:1px 3px 3px #482f1624}
+.leaf .memo b{color:#733021}
+.ch1,.ch5,.ch9{--accent:#1646ae;--tape:#9ee2ef}
+.ch2,.ch4,.ch13{--accent:#ba301c;--tape:#ffc5a2}
+.ch3,.ch11{--accent:#125778;--tape:#ffcf58}
+.ch3 .line,.ch11 .line{border-color:#69adae}
+.leaf .memo,.leaf .photo{color:#243a3a}
+.ch6,.ch10,.ch12{--accent:#b0274c;--tape:#ffbf98}
+.ch7,.ch8{--accent:#00695a;--tape:#ffe474}
+.ch3 .scene,.ch11 .scene{background:#e6f3eb;border:3px solid #7cc5d2;transform:rotate(-2deg)}
+.ch1 .scene,.ch6 .scene,.ch9 .scene{transform:rotate(3deg);height:23cqw}
+.ch2 .scene,.ch4 .scene,.ch10 .scene{height:24cqw}
+.ch5 .scene{border-bottom:2px solid #558db7;margin-top:3cqw}
+.leaf.reverse .print{flex-direction:row-reverse;margin:3cqw 0}
+.reverse .photo{transform:rotate(-5deg)}
+.reverse button.memo{transform:rotate(2deg);border-left:.6cqw solid var(--accent)}
+.pano{display:block;width:100%;height:auto}
+.wide .pano{position:absolute;top:13cqw;left:0;width:100cqw;max-width:none}
+.wide.right .pano{left:-50cqw}
+.wide h2{font-size:3.8cqw;margin:1.4cqw 0 0}
+.wide p{position:absolute;top:37.5cqw;width:42cqw;font-size:1.84cqw;line-height:1.45}
+.wide .postmark{width:12.5cqw}
+.wide .pair{position:absolute;top:49.6cqw;left:4cqw;width:42cqw;display:flex;align-items:center;gap:1.6cqw}
+.wide .pair .photo{width:14cqw;padding:.5cqw;flex:none;margin:0;font-size:1.28cqw}
+.wide .pair .photo:before{height:1.2cqw;top:-.65cqw}
+.wide .pair img{height:8cqw}
+.wide .pair .memo{margin:0;font-size:1.65cqw;line-height:1.42;padding:1cqw}
+.wide.ch13 .pair{top:53cqw}
+.wide.ch13 .pair .memo{font-size:1.55cqw}
+.wide.ch13 .pair .memo b{display:none}
+#paper[aria-pressed=false]{opacity:.65;text-decoration:line-through}
+@media(max-width:600px){header div{gap:9px}header{letter-spacing:0;font-size:12px;padding:0 3vw}header button svg{display:none}}
+@media(max-width:365px){header a svg{display:none}header div{gap:6px}}
+.wide.ch7 .pano,.wide.ch13 .pano{top:auto;bottom:0}
+.wide.ch7 p,.wide.ch13 p{top:14cqw;font-size:1.98cqw}
+.wide.ch7 .pair,.wide.ch13 .pair{top:30.5cqw}
+.wide.ch7 .postmark,.wide.ch13 .postmark{bottom:25cqw;right:6cqw}
+.wide.ch7 .folio,.wide.ch13 .folio{bottom:23.6cqw}
+.wide.ch12{--accent:#214578;--tape:#94ead5}
+.ch2:not(.right) .scene,.ch4:not(.right) .scene,.ch10:not(.right) .scene{position:absolute;bottom:3cqw;left:1.5cqw;width:43cqw;transform:rotate(-5deg)}
+.ch2:not(.right) .postmark,.ch4:not(.right) .postmark,.ch10:not(.right) .postmark{bottom:21cqw;right:2cqw;transform:rotate(15deg)}
+.ch2.right .route{margin:5cqw auto 3cqw}
+.ch2.right .memo{padding:2cqw;transform:rotate(-4deg)}
+.ch9.right .print,.ch5.right .print{flex-direction:row-reverse}
+.ch9 .memo,.ch5 .memo{background:#fffefe;border:2px dashed #377acf}
+.ch6 .memo,.ch10 .memo{background:#ffded1;border-bottom:3px solid #eb693b}
+.ch4.right h2,.ch6.right h2,.ch9.right h2{display:inline-block;background:linear-gradient(transparent 62%,#ffcd32a6 62%,#ffcd32a6 94%,transparent 94%);transform:rotate(-3deg)}
+@media(prefers-reduced-motion:no-preference){
+#pages.drawing .wide:not(.right) .pano{animation:draw 1.85s ease both}
+#pages.drawing .wide.right .pano{animation:draw 1.85s ease both}
+#pages.drawing .postmark{animation:stamp .3s 1.8s both}
+@keyframes stamp{from{opacity:0;scale:1.4}to{opacity:.8;scale:1}}
+}
+</style>
+<header>
+<a href="./" id="back"><svg viewBox="0 0 24 24"><path d="M3 5Q7 3 12 6Q17 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 6V21"/></svg>琢石寻光实践团</a>
+<div><button id="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>目录</button>
+<button id="write">重播书写</button>
+<button id="paper" aria-pressed="true" title="开关翻页声">纸声</button><button id="music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5L21 3V16M9 9L21 7"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>音乐</button></div></header>
+<main aria-label="社会实践手账"><nav id="tabs"></nav><span id="ribbon"></span><div id="pages"></div></main>
+<footer><button class="arrow" id="prev" aria-label="上一页">←</button><button id="count" aria-live="polite"></button><button class="arrow" id="next" aria-label="下一页">→</button><span id="hint">按住书页左右拖动，松手翻页</span></footer>
+<dialog id="index"><button class="close" aria-label="关闭">×</button><strong>手账目录</strong><div id="toc"></div></dialog>
+<dialog id="notes"><button class="close" aria-label="关闭">×</button><b>琢石寻Guang　·　推文摘录</b><h3></h3><time></time><section></section></dialog>
+<dialog id="zoom"><img alt=""><button class="close" aria-label="关闭">×</button><span></span></dialog>
+<script>
+// 日期、场景、照片、图注、手记、地点、右页标题、续记、旁注标题、旁注
+const entries=[
+['卷首','从十堰到竹山','0-3','实践团合影','一块带着铁线的绿松石，到了雕刻师手里，会变成什么？这个夏天，我们带着这个问题，走进工作室、街巷和车间。','写在出发前'],
+['06.15','先把问题写下来','5-1','和老师一起讨论','座谈会上，徐平、李惠敏两位老师和我们把调研分成了三个方向。沿着产业去看产销，跟着手艺人学非遗，再从文旅中找竹山的故事。','专家座谈会','三条线索','把绿松石放在纸的中间，往外拉出三条线。顺着第一条线，我们想去问做生意的人。顺着第二条线，得先找到一张雕刻台。','文旅这一线','游客离开竹山，除了带走一件首饰，还会记住这里的什么？'],
+['06.15','一片枇杷叶',null,'','聊到文创，徐平老师提出用枇杷叶做底托，分层刷上大漆，再嵌进绿松石薄片。把一片叶子翻过来，叶脉和松石上的铁线有几分相像。','文创讨论','茶盏旁的一点青','传统摆件要有地方陈列，茶垫却能天天用。会上还谈到把武当山的建筑轮廓画进图案里。我们把几种想法写在同一页，留给后面的设计。','构想 · 尚未打样','叶片作底　→　多层刷漆　→　松石镶嵌'],
+['07.05','看一刀怎样落下','2-2','工作台前的示范','走进瞿光玉老师的工作室，先看原石，再看半成品，最后才看摆件。把它们并排看，石头原来的纹路和成品的轮廓就有了联系。','瞿光玉工作室','灯下的手艺','瞿老师握刀、打磨、修形。围在工作台旁，大家的目光都跟着刀尖走。刚才在展架前看的是作品，这会儿才看见作品里那些细小的动作。','观察顺序','先沿着原石找纹路，再回头看师傅留下了哪一部分。'],
+['07.05','围坐聊起传承','2-4','工作室里的座谈','从工作台边挪到座位上，话题也从一件作品转到了学手艺的人。瞿老师结合自己的从业经历，谈到行业里的变化，也谈到传承的困难。','工作室访谈','年轻人会带走什么','我们把座谈会上聊过的茶垫又想了一遍。一个人如果没见过雕刻过程，会因为什么停下来，多看一眼这件东西？','访谈手记','右页的问题是我们的课后思考。左页根据团队的走访记录整理。'],
+['07.06','给原石分个级','3-5','产业学院培训班','团队骨干来到绿松石产业学院。先学原石分级，再看老师从原料甄选一直示范到下刀定型。昨天在工坊里看到的动作，今天有了对应的工序。','产业学院','从实物到模型','实训还有另一张工作台。队员操作数字设计设备，接触数字建模和 3D 打印原料优化。屏幕上的模型可以反复改，石头上下过的刀却收不回来。','两张工作台','一边看师傅怎样选料，一边想哪些形状可以先在电脑里试一试。'],
+['07.09','出发前再对一次表','4-0','专项培训会','谁联系企业，谁在现场提问，谁把照片和文字带回来？我们沿着走访的顺序，逐项确认分工。宣传部和综合部协同，实践部负责企业对接。','团队专项培训','照片要能找回现场','培训会上还讲了文稿和影像拍摄。回头翻相册时，只有照片常常不够。拍的是哪一道工序？在哪里拍的？这些线索最好趁还在现场就记下。','随身备忘','企业联系人、走访地点、照片说明，出门前再核对一次。'],
+['07.12','把问卷带到街上','6-7','街头问卷','从校园到城区商圈，手里拿的是同一份纸质问卷。我们遇到老师和同学，也遇到商贩、保洁人员、安保人员和路过的老人。','校园与城区商圈','从过路人到经营者','另一组走进绿松石线下交易场所。一个人可能只在橱窗里见过松石，另一个人每天都要和它打交道。整理时，得把这些不同的来处记清楚。','街头提问','你第一次听说绿松石，是在什么地方？'],
+['07.13','一颗石头进课堂','7-0','档案馆托管班','和青春火支教服务团一起，我们从竹山的女娲补天传说讲起。屏幕上放出清代乾隆时期的绿松石雕刻细节，孩子们从椅背上探身向前看。','十堰市档案馆','蓝绿色的世界旅行','从古埃及法老的面具，到伊朗的首饰，再到玛雅的马赛克镶嵌。我们把图片放在一起，请孩子们找一找，同一种颜色在不同地方变成了什么。','下课以后','有孩子原先以为松石只是竹山特产，没想到在那么远的地方也能找到它。'],
+['07.13','近五百份回答','8-1','交叉核对问卷','两轮问卷摊在教室的课桌上。空白、前后矛盾、填写时间异常的记录先标出来，再由队员交叉复核。最后，留下近 500 份有效问卷。','问卷整理教室','从笔迹到一行数据','一张纸要变成表格里的一行，需要对上样本编号、选项编码和采集来源。昨天站在街头遇见的人，今天在一行行记录里重新出现。','归档次序','筛查　→　交叉复核　→　编码录入'],
+['07.15','麻家渡的店铺','9-8','走访麻家渡','今天兵分两路。我们这一路走进麻家渡，问经营者家里的店是怎样传下来的，也问国内外顾客会挑怎样的首饰和摆件。','竹山 · 麻家渡','柜台两边','顾客看到的是已经做好的款式。店家聊着聊着，又说回了原料的稀缺和品级。等另一组从车间回来，我们发现他们也记下了这两个词。','带去展厅的问题','柜台里的成品，还能看出原料的哪些特点？'],
+['07.15','走进生产车间','9-5','华周壹兰车间','另一组队员走进华周壹兰。工匠在台前打磨、镂空、抛光。把这几步顺着记下来，再去看门店里那些光亮的饰品，就能倒着想象它的来路。','竹山 · 华周壹兰','手艺之外的事','离开操作台，谈话转到了品牌。企业在本地扎根多年，怎样让顾客记住竹山的松石，又怎样在转型时保留自己的特色？','车间笔记','把工序和师傅的动作放在一起记，回来才分得清照片里的细节。'],
+['07.15','在博物馆会合','9-1','对照矿料标本','两组人带着各自的笔记，在竹山桃花源绿松石博物馆会合。地质展区里，从成因到矿区分布，再到分级，讲解员把这些词放回了实物旁边。','桃花源绿松石博物馆','从矿料到上庸','走过巨大的原生矿石，再看历代玉石藏品。上庸古国的历史和女娲补天的传说在展厅里相遇，也让我们想起两天前的那堂课。','回看第一页','从座谈会上的产业、非遗、文旅三条线出发，最后在同一座展馆里碰头。'],
+['尾声','留在手账里的夏天','9-0','博物馆前合影','再看那条深色的铁线，我们会想起工作台上的灯、店里的谈话，还有街头俯身填问卷的人。一块松石，把这些相隔很远的画面串到了一起。','实践回望','同行的人','湖北汽车工业学院琢石寻光实践团<br>郑博文　黄帅杰　刘文宇　周禹希<br>刘力铭　李佳龙　孙琦越　刘文博<br>杨志鑫　韩秋阳　周新嵛　黄贞灵<br>张垚琳　刘菲洋　孙琳敏','这一程','7 个活动日，1 堂文化课，近 500 份有效问卷，10 篇团队推文。']
+]
+const excerpts=[
+ null,
+ [
+  "以石为媒，共探非遗文创融合发展之道",
+  "2026-06-16",
+  "2026年6月15日上午，琢石寻光专家座谈会暨项目研讨会顺利召开。绿松石专家徐平老师、团队指导老师李惠敏老师及团队骨干参加会议，围绕绿松石非遗文创开发、暑期“三下乡”社会实践、产业调研等工作展开深入研讨，明确了下一阶段的重点任务与实施路径。",
+  "会议确定了本次暑期社会实践的整体安排。团队计划于7月10日左右奔赴十堰市竹山县，开展\"三下乡\"社会实践，重点走访当地龙头绿松石企业，完成企业调研工作。"
+ ],
+ [
+  "以石为媒，共探非遗文创融合发展之道",
+  "2026-06-16",
+  "会议重点研讨了绿松石与大漆融合的非遗文创产品研发方案。双方确定将两项国家级非物质文化遗产有机融合，打造定位为\"东方奢侈品\"的特色文创产品，作为十堰文旅的标志性开发项目。",
+  "在产品工艺上，将以枇杷叶为底托，多层刷制大漆，镶嵌绿松石薄片提升整体质感，团队可借助CAD、AI等工具完成图案设计；设计方向将融入武当山建筑、八卦图、福寿康宁等道家文化元素，开发茶盏、茶垫、礼盒等系列产品，重点开拓两广、福建等民俗消费市场。"
+ ],
+ [
+  "寻访松石匠人，青年执笔非遗新篇",
+  "2026-07-07",
+  "刚踏入工作室，瞿老师便热情地带领我们参观整个创作空间，工坊内整齐陈列着大小不一的绿松石原石、雕刻半成品以及完工的精品摆件。",
+  "为了让我们直观吃透绿松石完整雕刻门道，瞿老师现场上手演示绿松石手工雕刻核心步骤。",
+  "握刀、打磨、修型每一步都沉稳细致，专注认真、心无旁骛的创作模样，完美诠释非遗手艺人精益求精、坚守传承的工匠精神。我们围在工作台旁屏息观摩，认真记录雕刻工艺细节、技艺特色要点，不放过任何一处雕刻技巧，全程收获满满。"
+ ],
+ [
+  "寻访松石匠人，青年执笔非遗新篇",
+  "2026-07-07",
+  "观摩结束后我们和瞿老师坐在一起轻松交流，队员们挨个提问，聊当下松石产业现状、非遗传承的难处、年轻人喜欢的文创风格还有行业未来发展方向。瞿老师结合几十年从业经验和我们分享一线行业实情，给出超多真实有用的参考。",
+  "团队指导老师徐平老师也带来创新思路：把绿松石雕刻和传统大漆两大非遗结合，利用松石天然质感+大漆丰富色彩质感，打造全新文创，打破传统松石摆件单一的局限，做出更贴合年轻人审美、兼具颜值与实用性的非遗好物。"
+ ],
+ [
+  "琢石寻光：匠心传承，共绘新图",
+  "2026-07-09",
+  "培训现场，资深工艺大师进行雕刻实操全流程展示，从原料甄选到下刀定型，每一道工序的细致把控、每一处细节的匠心打磨，让成员们直观感受到传统玉雕技艺的深厚底蕴，全面夯实了团队对绿松石传统工艺的认知基础，也为后续文创产品的文化内涵挖掘筑牢了根基。",
+  "紧扣绿松石产业数字化转型趋势，培训同步设置了数字创新实训模块，覆盖设计、生产、运营全链条。团队成员深入接触数字化建模设计、3D 打印原料优化等前沿技术，亲手操作数字设计实训设备，探索传统玉雕与数字技术的融合路径；同时系统学习短视频内容创作逻辑、直播电商运营全流程，现场观摩电商直播教学完整链路，掌握线上品牌推广与产品运营的实操方法。从设计端的数字赋能到营销端的模式创新，全维度的课程内容为团队绿松石文创项目的数字化升级提供了清晰的方法指引。"
+ ],
+ [
+  "琢石寻光，蓄力前行｜团队顺利开展竹山绿松石产业调研专项培训会",
+  "2026-07-11",
+  "文稿方面，要求纪实材料规范归档、行文简洁凝练，聚焦产业创新、文旅升级、文化传承核心亮点，适配公众号、新闻稿、短视频等多渠道发布。",
+  "影像方面，通过案例对比明确拍摄规范、取景标准，统一纪实影像质量，精准记录调研过程，定格青年实践风采。"
+ ],
+ [
+  "问巷寻声，松石有答",
+  "2026-07-14",
+  "团队分组走进校区、周边商圈、街道及公共服务点位，面向学生、教师、商贩、保洁人员、安保人员、过路群众及老年居民等群体，开展随机纸质问卷调查。另一部分成员前往城区商圈与绿松石线下交易地带，将问卷发放延伸至市民、游客等更广泛人群。两路并行，用同一份问卷、同样真诚，将调研样本的广度扎实铺开，避免数据单一化、片面化。",
+  "连续两日，问卷始终是团队手中最核心的沟通媒介。从校园到商圈，从普通民众到一线商家，调研对象不断延展，团队的脚步也从静谧校园一路迈向热闹的玉石街市。对绿松石略感好奇的过路青年与深谙其道的店铺经营者，都在一笔一画的填答中给出了最真实的回应。大众认知与业内观察相互交汇，让团队对绿松石文化传播的现状有了更立体、更清醒的觉察，也有力弥补了单一场景调研在地域和视角上的局限。"
+ ],
+ [
+  "一颗绿松石的童心奇旅",
+  "2026-07-15",
+  "活动开场，团队以竹山本地女娲补天传说为引，将孩子们的注意力拉回脚下这片土地。当屏幕上呈现清代乾隆时期绿松石雕刻文物的细节图时，原本靠在椅背上的孩子们纷纷探向前去，好奇地端详那些精美的纹饰。",
+  "从中国走向世界，课堂视角顺势拓展。古埃及法老面具上沉郁的蓝绿色、伊朗高原精雕细琢的首饰、阿富汗山区品质各异的矿料，以及玛雅文明用小块绿松石拼成的马赛克镶嵌——一张张文物图片如同时空之门，将孩子们带入不同的古代文明现场。",
+  "互动环节气氛热烈，孩子们争相参与、踊跃发言，现场回应此起彼伏。团队主讲人引导大家对比不同文明中绿松石文物的造型与风格，孩子们在观察与讨论中主动发现差异、提出见解，思维的火花在轻松的氛围中不断碰撞。"
+ ],
+ [
+  "归整五百卷，琢石始有基",
+  "2026-07-16",
+  "全体成员于教室集中，逐份筛查两轮回收的调查问卷。空白作答、前后矛盾、填写时间异常——种种无效样本被逐一识别、标记、剔除。这不是简单的删减，而是为后续分析扫清干扰。队员们翻阅纸张的沙沙声中，一份份问卷在手中流转，经过交叉复核，最终留存的有效数据被确认归档。",
+  "筛选完成后，团队将全部有效问卷信息统一录入电子文档。手写字迹被逐条转译成规范数据，选项编码、样本编号、采集来源一一对应，形成结构清晰的数字化样本库。录入过程中，队员们同步标记开放题中的典型回答，为后续绿松石文化认知度分析、传播现状研判预留了有价值的原始素材。"
+ ],
+ [
+  "不止好看！竹山绿松石藏着上庸古国千年文脉，我们实地逛透了",
+  "2026-07-20",
+  "在麻家渡和华周壹兰走访时，商户、工厂老板都反复提到竹山松石原料稀缺、品级优势，但大家只懂行业实操，缺少系统地质理论支撑。",
+  "不管是麻家渡几代传承老店，还是华周壹兰深耕多年的本土珠宝企业，所有从业者都在坚守竹山松石特色，而这份独特性，根源藏在博物馆的千年史料里。"
+ ],
+ [
+  "不止好看！竹山绿松石藏着上庸古国千年文脉，我们实地逛透了",
+  "2026-07-20",
+  "在华周壹兰车间，我们亲眼目睹工匠打磨、镂空、抛光的实操工序；在麻家渡门店，我们看到各式各样面向消费者的松石首饰摆件。",
+  "博物馆馆藏大师雕件刚好把两端串联起来：传统祥瑞摆件、本土文创、日常佩戴首饰一应俱全，每一件作品的雕刻线条、手工巧思，都能对应上车间的加工工艺，也能解释门店不同品类产品的设计逻辑，让我们对绿松石雕刻技艺形成完整、连贯的认知。"
+ ],
+ [
+  "不止好看！竹山绿松石藏着上庸古国千年文脉，我们实地逛透了",
+  "2026-07-20",
+  "这次在博物馆地质展区，讲解员完整拆解绿松石地质成因、竹山矿区资源分布、原石行业分级标准。队员对照各类原生矿料标本记录拍照，把之前在门店、车间听到的行业术语和实物标本一一对应，彻底搞懂竹山松石得天独厚的资源优势根源。",
+  "展馆结合上庸古国历史、女娲补天民间传说，梳理绿松石千年来根植竹山的文化符号意义。巨型完整原生原石、历代玉石藏品静静陈列，让我们明白：竹山松石不只是一门加工售卖的生意，更是承载本地民俗、地域记忆的文化载体。"
+ ]
+]
+const $=s=>document.querySelector(s)
+if(location.protocol==='file:')$('#back').href='#'
+const extraPrints={3:['2-1','瞿老师示范雕刻'],7:['6-0','走访中的交谈'],11:['9-7','竹山走访交流'],13:['9-0','博物馆前的合影']}
+const source={'stone':'stone.png','ore':'ore.webp','valley':'valley.png'}
+for(const [id] of Object.values(extraPrints))source[id]='field/'+id+'.jpg'
+for(const e of entries) for(const id of [e[2]]) if(/^\d-/.test(id)) source[id]='field/'+id+'.jpg'
+const single=matchMedia('(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5)')
+const route=`<svg class="route" viewBox="0 0 420 90" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+<path d="M39 46Q80 -5 144 32T253 35T379 42" stroke-dasharray="5 7"/>
+<path d="M9 42l26-27 15 16 8-9 17 19M294 40l21-28 18 22 12-11 18 17M301 31l11-4 6 4 5-6"/>
+<path d="M191 11l32 8-14 23-5-15zM204 27l19-8" fill="#ffedb1"/>
+<g fill="#bc533c"><circle cx="39" cy="45" r="5"/><circle cx="379" cy="42" r="5"/></g>
+<g fill="currentColor" stroke="none" font-size="19" font-family="KaiTi,serif"><text x="18" y="75">十堰</text><text x="358" y="75">竹山</text></g></svg>`
+// Ink sketches use the coordinates of a 400 x 180 notebook panel.
+function sketch(i){
+ const ink='#103b51',blue='#00c5b1',gold='#ffb716',paper='#fff9e5',red='#fa522a'
+ const path=(d,f='none',s=ink)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'"/>'
+ const oval=(x,y,w,h,f)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+f+'"/>'
+ const rect=(x,y,w,h,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+f+'"/>'
+ const group=(x,y,k,art,deg=0)=>'<g transform="translate('+x+' '+y+') rotate('+deg+') scale('+k+')">'+art+'</g>'
+ const times=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join('')
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" stroke="none" fill="#88452e" font-size="18" font-family="KaiTi,serif">'+t+'</text>'
+ const rock=path('M0 43L9 17 39 0 69 9 80 35 59 57 22 58Z',blue)+path('M9 17L32 24 39 0M32 24L27 38 59 57 55 29 69 9M27 38L0 43M55 29L32 24','none','#386961')+path('M10 19L32 25 26 37 1 42Z','#9ad9bc','none')
+ const pencil=path('M0 0h96l20 6-20 6H0Z',gold)+path('M96 0v12M107 4v4M9 0v12M15 6H91')
+ const pad=rect(0,0,96,120,paper)+rect(28,-5,40,14,blue)+times(5,k=>rect(11,20+k*19,10,10,'none')+path('M30 '+(25+k*19)+'h51'))+path('M9 22l7 6 11-14M10 43l7 5 9-12','none',red)
+ const cup=oval(0,31,42,10,paper)+path('M-31 0Q-29 44 0 34Q29 40 31 0',paper)+oval(0,0,31,9,gold)+'<g class="steam">'+path('M-8 -16q-10 -8 0 -18t1 -16M6 -13q-9 -7 0 -17','none','#82988b')+'</g>'
+ const people=times(4,j=>group(0,0,1,path('M-24 28Q-23 1 0 1T24 28',[blue,gold,paper,red][j])+oval(0,-6,15,17,'#f4cd99')+path('M-15 -6Q-20 -25 0 -25T15 -5L2 1 -12 1Z',ink),0).replace('translate(0 0)','translate('+(113+j*56)+' '+(135+j%2*6)+')'))
+ const lamp=path('M0 120L49 49 112 13 126 30 62 59 15 124Z','#95b6a5')+oval(54,53,9,9,gold)+path('M97 53Q97 15 126 15T166 53Z',ink)+oval(131,53,35,7,gold)+'<g class="glint">'+path('M100 57L53 130 209 130 162 57Z','#eab64440','none')+'</g>'
+ const sun=oval(309,40,26,26,'#e49a5e')
+ const hills=path('M10 124L69 61 90 78 151 17 169 32 183 27 251 98 302 67 386 134Z','#c6d6b3')+path('M14 130L59 97 90 102 133 68 181 105 213 83 252 120 334 79 387 136Z','#73ad97')+path('M129 70L152 22 157 54 176 51M251 116l39-25M64 97l6-32 13 25')+path('M133 135q180 1 63 13t72 20',paper)
+ const screen=rect(0,0,160,101,ink)+rect(6,6,148,88,'#d2e6da')+path('M72 101v10l-26 6h68l-26-6v-10',paper)
+ const shop=rect(73,58,248,91,'#e7c491')+rect(92,66,134,67,paper)+rect(245,66,55,83,ink)+times(9,j=>path('M'+(77+j*27)+' 32h27l5 27q-14 18-28 0Z',j%2?paper:red))+rect(127,5,139,30,paper)+label(196,27,'竹 山 松 石')+rect(99,110,120,18,blue)+group(116,86,.37,rock)+group(154,74,.55,rock)
+ const wheel=oval(0,0,48,48,'#87aaa2')+oval(0,0,36,36,'#e0ebd9')+oval(0,0,9,9,ink)+times(9,j=>group(0,0,1,path('M0 18L4 31'),j*40))
+ const scenes=[
+ sun+hills,
+ group(150,56,1.16,rock)+path('M137 79Q82 76 61 48m1 12-1-12 13 4M253 79q65-1 85-31l-14 4m14-4-1 13M198 49V27l-7 8m7-8 8 8')+label(49,36,'产业')+label(350,36,'文旅')+label(198,20,'非遗')+group(260,137,.88,pencil,-15),
+ group(38,20,1,path('M2 109C34 11 119 46 187 0Q163 138 2 109Z','#95b475')+path('M-9 119Q102 63 184 3M32 98l24-39M67 82l18-36M104 56l14-20M34 99l59 8M68 79l66 5M107 54l51 1')+group(82,61,.45,rock))+group(302,97,1.27,cup),
+ group(48,6,1,lamp)+group(149,83,1,rock)+group(243,113,1,pencil,-34)+path('M236 108l-3-12m14 17 14-3M34 143h327M56 150h99'),
+ oval(204,93,145,48,'#d4b37c')+group(121,81,.74,cup)+group(288,81,.74,cup)+group(172,71,.63,rock)+people,
+ group(168,18,1.13,screen)+group(217,37,1.06,rock)+group(39,86,.98,rock)+path('M127 99l36-22-13-1m13 1-6 12')+label(90,167,'原石')+label(267,173,'数字模型'),
+ group(68,33,1,pad,-9)+group(187,142,1.22,pencil,-55)+group(299,98,.98,cup),
+ group(65,27,.74,shop)+group(246,34,1,pad,12)+group(224,150,.86,pencil,-41),
+ rect(58,10,284,108,'#d8ae6f')+rect(65,16,270,96,ink)+group(108,35,.92,rock)+times(12,j=>rect(214+j%4*17,34+Math.floor(j/4)*20,15,18,[blue,gold,paper][j%3]))+people,
+ group(31,35,.93,pad,-8)+group(48,25,.94,pad,6)+group(191,22,1.08,screen)+times(4,j=>path('M213 '+(52+j*16)+'h129M'+(225+j*30)+' 37v82'))+path('M225 50l8 10 18-19','none',red),
+ shop+path('M52 155h294M66 161h63'),
+ rect(71,64,173,67,'#8daf9d')+rect(86,78,70,29,paper)+group(237,76,1.13,'<g class="spin">'+wheel+'</g>')+group(278,111,.62,rock)+path('M40 148h316M287 94l29-16M297 101l31-4M282 82l12-24'),
+ rect(37,23,326,106,'#d5e6dd')+rect(33,128,334,25,'#c9a77a')+group(68,82,.68,rock)+group(151,48,1.23,rock)+group(274,71,.88,rock)+path('M46 77l42-44M64 78l31-34M306 64l31-32','none',paper)+times(3,j=>rect(76+104*j,132,38,14,paper)),
+ sun+hills+group(60,37,.77,path('M0 13L91 0 48 52 39 25Z',paper)+path('M39 25L91 0 48 35v17'))
+ ]
+ return '<svg class="scene" aria-hidden="true" viewBox="0 0 400 180" stroke="'+ink+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><ellipse cx="199" cy="110" rx="174" ry="53" fill="#dbc08935" stroke="none"/>'+scenes[i]+'</svg>'
+}
+function photo(id,caption){
+ return `<button class="photo"><img src="${source[id]}" alt="${caption}">${caption}</button>`
+}
+function stamp(i,date){
+ const shapes=[
+  'M14 49L29 32 37 40 49 26 66 49ZM29 33l3 9 5-2M49 27l-4 13 7-3 5 5',
+  'M16 48Q22 18 64 27Q56 55 16 48ZM14 51L60 29M30 42l1-10M39 38l12 3',
+  'M22 46L18 36 31 24 55 27 63 42 48 49ZM18 36L36 39 31 24M36 39L55 27M36 39L48 49',
+  'M15 45Q41 42 64 45M22 45V32H57V45M15 32Q30 34 40 22Q50 34 65 32L58 36H22ZM34 45V37H46V45'
+ ]
+ return '<svg class="postmark" aria-hidden="true" viewBox="0 0 155 84" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="40" cy="41" r="37"/><circle cx="40" cy="41" r="33" stroke-dasharray="1.3 2"/><path stroke-linejoin="round" d="'+shapes[(i-1)%4]+'"/><text x="40" y="61" fill="currentColor" stroke="none" font-family="Georgia" font-weight="bold" text-anchor="middle" font-size="11">'+(i===13?'2026':date)+'</text>'+[30,39,48].map(y=>'<path d="M77 '+y+'q15 -7 34 0t37 0"/>').join('')+'</svg>'
+}
+function panorama(i){
+ const repeat=(n,f)=>Array.from({length:n},(_,k)=>f(k)).join('')
+ const palette=['#ec5531','#ffbb21','#29c1aa','#23567c','#fb8050']
+ const node=(x,y,scale,body)=>'<g transform="translate('+x+' '+y+') scale('+scale+')">'+body+'</g>'
+ const text=(x,y,label,color='#fff8cc')=>'<text x="'+x+'" y="'+y+'" font-family="KaiTi,serif" font-size="24" text-anchor="middle" fill="'+color+'">'+label+'</text>'
+ const tree=(x,y,k)=>node(x,y,k,'<path d="M-2 0V-64H3V0" fill="#582b20"/><path d="M0 -110Q57 -26 0 -26Q-54 -32 0 -110" fill="#10816a"/><path d="M0 -103L-5 -37Q-40 -44 0 -103" fill="#72b342"/>')
+ const stone='<path d="M-46 -15L-26 -58 11 -75 42 -45 50 -9 18 0 -22 -4Z" fill="#04cbbb" stroke="#153e55" stroke-width="2"/><path d="M-45 -14L-25 -57 6 -71 -5 -33Z" fill="#a2f6bd"/><path d="M-44 -15L-5 -33 12 -74M-5 -33L15 -22 48 -11M-25 -56L-5 -33 -20 -5M15 -22L41 -43" fill="none" stroke="#235e69" stroke-width="2"/>'
+ const title=i===7?'街头走访':i===8?'绿松石课堂':i===12?'博物馆展柜':'夏日山路'
+ let art=''
+ if(i===8){
+  art='<rect width="1000" height="230" fill="#ffb647"/><rect x="10" y="10" width="980" height="210" rx="6" fill="#06584e"/><rect x="18" y="18" width="964" height="194" fill="none" stroke="#87d7b4" stroke-dasharray="4 5"/>'+
+  node(121,135,1.24,stone)+text(120,166,'竹山')+
+  '<path d="M190 93Q311 0 441 76T822 84" fill="none" stroke="#f8d77a" stroke-width="3" stroke-dasharray="8 8"/>'+
+  node(349,113,.92,'<path d="M-75 22L-12 -55 49 22Z" fill="#ffd350"/><path d="M-12 -55L49 22 4 22Z" fill="#eb8229"/><path d="M14 21L54 -29 95 21Z" fill="#ffd350"/>')+text(350,166,'埃及')+
+  node(653,81,1,'<path d="M-52 -48Q0 65 52 -48" fill="none" stroke="#ffd747" stroke-width="7"/><path d="M0 0Q-40 52 0 54Q40 52 0 0Z" fill="#24dfd5" stroke="#ffde6b" stroke-width="6"/>')+text(653,166,'伊朗')+
+  repeat(24,k=>'<rect x="'+(821+k%6*18)+'" y="'+(54+Math.floor(k/6)*21)+'" width="16" height="19" fill="'+palette[(k*k+2)%5]+'"/>')+text(874,166,'玛雅')+
+  repeat(7,k=>node(176+k*107,222-(k%3)*8,1,'<path d="M-36 23Q-24 -26 0 -16Q30 -17 36 23" fill="'+palette[k%5]+'"/><circle cy="-22" r="20" fill="#ffbc83"/><path d="M-22 -19Q-24 -49 0 -46Q26 -44 21 -16L13 -8 -13 -7Z" fill="#202942"/>'))
+ }else if(i===12){
+  art='<rect width="1000" height="230" fill="#162b51"/><path d="M0 172H1000V230H0Z" fill="#834337"/><path d="M0 175H1000" stroke="#ffa935" stroke-width="6"/>'+
+  repeat(5,k=>node(95+202*k,158,1,'<path d="M-12 -155L-96 9H96L12 -155" fill="#ffe8ac" opacity=".14"/><rect x="-17" y="-155" width="34" height="6" fill="#ffd678"/><ellipse rx="72" ry="8" fill="#132345"/>'+
+  (k%2?'<path d="M-35 -119H35L19 -88Q71 -25 24 -4H-24Q-71 -25 -19 -88Z" fill="#16bfa7" stroke="#ffd052" stroke-width="4"/><path d="M-38 -43L-18 -63 0 -43 18 -63 38 -43M-26 -98H26" fill="none" stroke="#fff193" stroke-width="7"/>':node(0,0,[1,0,1.68,0,1.25][k],stone))+
+  text(0,49,['矿料','雕刻','原石','器物','标本'][k])))+
+  '<path d="M35 139L90 35M55 139L107 39M750 139L800 40" opacity=".38" stroke="#fff" stroke-width="4"/>'
+ }else{
+  art='<rect width="1000" height="230" fill="#8adce9"/><circle cx="743" cy="60" r="46" fill="#ff6a32"/>'+
+  repeat(5,k=>node(k*211+40,38+16*(k%2),.8,'<path d="M0 0Q16 -29 44 -15Q69 -47 95 -12Q124 -17 139 0Z" fill="#fff8df"/>'))+
+  '<path d="M0 123L140 37 237 107 348 19 518 110 610 27 770 117 890 46 1000 116V230H0" fill="#2886a1"/><path d="M0 140Q110 40 257 117T561 106T976 108L1000 230H0" fill="#17a181"/><path d="M0 182Q166 94 397 155T1000 123V230H0" fill="#9bc943"/>'
+  if(i===7)art+=repeat(6,k=>node(55+k*155,155,1,'<rect x="0" y="-83" width="126" height="90" fill="'+(k%2?'#ffdd8d':'#fff2cb')+'"/><rect x="14" y="-49" width="56" height="42" fill="#206986"/><rect x="82" y="-50" width="30" height="57" fill="#175860"/>'+repeat(9,j=>'<path d="M'+(j*14)+' -83h14l4 26q-8 12-14 0Z" fill="'+(j%2?'#fffbd5':palette[k%5])+'"/>')))+
+  '<path d="M0 165H1000V230H0Z" fill="#efac55"/><path d="M0 210H1000" fill="none" stroke="#fff0aa" stroke-width="4" stroke-dasharray="42 16"/>'+
+  repeat(12,k=>node(37+k*85+Math.cos(k*3)*22,172+Math.sin(k)*16,.92,'<path d="M-7 -22L-13 5M6 -22L16 1" stroke="#233446" stroke-width="7"/><path d="M-14 -18L-10 -52H11L16 -19Z" fill="'+palette[(k+1)%5]+'"/><circle cy="-61" r="11" fill="#ffa978"/><path d="M-12 -61Q-11 -82 12 -68L10 -62Z" fill="#402e27"/>'))
+  else art+='<path d="M-15 174Q174 123 441 174T1012 155" fill="none" stroke="#ffd370" stroke-width="34"/><path d="M-15 174Q174 123 441 174T1012 155" fill="none" stroke="#fff8cf" stroke-width="4" stroke-dasharray="21 14"/>'+node(578,184,.85,'<rect y="-54" width="126" height="52" rx="9" fill="#ed4e26"/>'+repeat(5,k=>'<rect x="'+(6+24*k)+'" y="-47" width="19" height="23" fill="#fff6ce"/>')+'<circle cx="26" r="12" fill="#253b45"/><circle cx="102" r="12" fill="#253b45"/>')
+  art+=repeat(14,k=>tree(k*73+19,220+Math.sin(k)*16,.48+.33*Math.cos(2*k)))
+ }
+ return '<svg class="pano" role="img" aria-label="'+title+'" viewBox="0 0 1000 230" xmlns="http://www.w3.org/2000/svg">'+art+'</svg>'
+}
+function leaf(n){
+ const i=Math.floor(n/2),right=n%2,[date,title,id,caption,text,place,heading,body,other,note]=entries[i]
+ const line=(a,b)=>`<div class="line"><span>${a}</span><b>${b}</b></div>`
+ let content
+ const noteButton=(title,summary)=>'<button class="memo" data-note="'+i+'"><b>'+title+'<span>读原文摘录 ↗</span></b>'+summary+'</button>'
+ const topics=['','调研的起点','设计手稿','走近雕刻台','对话传承人','数字实训','拍摄课','走访手记','课堂实录','样本核查','门店与原料','工艺对照','地质展厅']
+ const leads=['','座谈会怎样定下这个夏天的方向？','','从展架上的摆件，看到师傅手中的刀。','从学习手艺聊到日常文创。','建模和 3D 打印，怎样走进实训课堂？','文稿和现场影像要记下哪些细节？','一张纸质问卷，串起校园和街市。','孩子们在世界各地的文物中找松石。','一份问卷怎样进入样本库？','两路人马都记下了哪两个词？','从车间的打磨工序，看到馆藏的雕刻细节。','展柜里的标本，解开一路上的疑问。']
+ const print=(file,cap,head,body)=>'<div class="print">'+photo(file,cap)+'<aside><b>'+head+'</b>'+body+'</aside></div>'
+ if(!n) content=line('湖北汽车工业学院','Summer 2026')+`<div class="cover"><h1>琢石寻光</h1><p>竹山绿松石社会实践手账</p><small>二〇二六年六月至七月</small></div><img class="land" src="${source.stone}" alt="水墨群山与绿松石"><div class="seal">湖 北<br>竹 山</div>`
+ else if(!i)content=line(place,'2026')+'<h2>'+title+'</h2>'+sketch(0)+'<p>'+text+'</p>'+print(id,caption,'湖北汽车工业学院','琢石寻光实践团<br>六月十五日至七月十五日')
+ else if(!right)content=line(place,date)+'<h2>'+title+'</h2>'+sketch(i)+'<p>'+text+'</p>'+stamp(i,date)
+ else {
+  content=line('琢石寻光　/　随行笔记',i===entries.length-1?'Fin.':'No. '+String(i).padStart(2,'0'))+'<h2>'+heading+'</h2><p>'+body+'</p>'
+  if(i===entries.length-1)content+='<div class="memo"><b>'+other+'</b>'+note+'</div>'+route
+  else if(id)content+=print(id,caption,other,note)+noteButton(topics[i],leads[i])
+  else content+=route+noteButton(other,note)
+ }
+ const el=document.createElement('article')
+ el.className='leaf'+(right?' right':'')
+ el.classList.add('ch'+i)
+ if(i%2===0)el.classList.add('reverse')
+ if([7,8,12,13].includes(i)){
+  if(!single.matches){
+   el.classList.add('wide')
+   const pair=(i===13?'<div class="memo">'+note+'</div>':photo(id,caption)+noteButton(other,note))
+   content=line(right?'琢石寻光　/　随行笔记':place,right?'No. '+i:date)+'<h2>'+(right?heading:title)+'</h2>'+panorama(i)+'<p>'+(right?body:text)+'</p>'+(right?'<div class="pair">'+pair+'</div>':stamp(i,date))
+  }else if(!right)content=content.replace(sketch(i),panorama(i))
+ }
+ if(!right&&extraPrints[i])content+=photo(...extraPrints[i]).replace('class="photo"','class="photo extra"')
+ el.innerHTML=content+(n?`<span class="folio">— ${String(n).padStart(2,'0')} —</span>`:'')
+ return el
+}
+let page=0,writing=0,turning=0
+const last=entries.length*2-1
+const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+const box=$('#pages')
+function finishText(){
+ box.classList.remove('drawing')
+ cancelAnimationFrame(writing)
+ writing=0
+ box.querySelectorAll('.unwritten').forEach(s=>s.replaceWith(s.textContent))
+ box.normalize()
+ $('#write').textContent='重播书写'
+}
+// Transparent suffixes reserve line breaks while ink appears.
+function prepareText(){
+ const runs=[]
+ let time=0
+ for(const block of box.querySelectorAll('h1,h2,p,.cover small,.memo,aside')){
+  const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT)
+  const nodes=[]
+  while(walker.nextNode())nodes.push(walker.currentNode)
+  for(const node of nodes){
+   const text=node.data,rest=document.createElement('span')
+   rest.className='unwritten'
+   rest.textContent=text
+   node.after(rest)
+   node.data=''
+   const times=[]
+   for(const char of text){
+    times.push(time)
+    time+=block.matches('h1')?155:block.matches('h2')?86:/[。！？]/.test(char)?175:/[，、]/.test(char)?86:39
+   }
+   runs.push({text,node,rest,times,pos:0})
+  }
+  time+=140
+ }
+ $('#write').textContent='显示全文'
+ return ()=>{
+  if(!reduced.matches)box.classList.add('drawing')
+  const start=performance.now()
+  let index=0
+  function ink(now){
+   while(index<runs.length){
+    const r=runs[index],before=r.pos
+    while(r.pos<r.times.length&&now-start>=r.times[r.pos])r.pos++
+    if(r.pos!==before){
+     r.node.data=r.text.slice(0,r.pos)
+     r.rest.textContent=r.text.slice(r.pos)
+    }
+    if(r.pos<r.times.length)break
+    index++
+   }
+   if(index<runs.length)writing=requestAnimationFrame(ink)
+   else finishText()
+  }
+  writing=requestAnimationFrame(ink)
+ }
+}
+function settle(){
+ cancelAnimationFrame(turning)
+ turning=0
+ $('.turn')?.remove()
+ for(const el of box.children)el.style.visibility=''
+ $('#write').disabled=false
+}
+$('#write').onclick=()=>writing?finishText():prepareText()()
+// One continuous filtered paper sound, plus short pick-up and landing transients.
+let fx,bed,tone,volume,paperOn=true
+function enablePaper(){
+ if(!paperOn||!window.AudioContext)return
+ if(!fx){
+  fx=new AudioContext()
+  bed=fx.createBuffer(1,fx.sampleRate*2,fx.sampleRate)
+  const samples=bed.getChannelData(0)
+  let grain=0
+  for(let i=0;i<samples.length;i++){
+   if(i%240===0)grain=.38+Math.random()*.62
+   samples[i]=(Math.random()*2-1)*grain
+  }
+  const loop=fx.createBufferSource()
+  loop.buffer=bed;loop.loop=true
+  tone=fx.createBiquadFilter();tone.type='bandpass';tone.Q.value=.75
+  volume=fx.createGain();volume.gain.value=0
+  loop.connect(tone).connect(volume).connect(fx.destination)
+  loop.start()
+ }
+ if(fx.state==='suspended')fx.resume().catch(()=>{})
+}
+function rustle(speed){
+ if(!fx||!paperOn)return
+ const t=fx.currentTime,k=Math.min(1,Math.abs(speed)/5)
+ tone.frequency.setTargetAtTime(750+2350*k,t,.02)
+ volume.gain.cancelScheduledValues(t)
+ volume.gain.setTargetAtTime(.38*k,t,.018)
+ volume.gain.setTargetAtTime(0,t+.07,.035)
+}
+function paperHit(land,power=1){
+ if(!fx||!paperOn)return
+ const t=fx.currentTime
+ for(const [freq,delay,duration,amp] of (land?[[290,0,.16,.83],[1800,.004,.13,.35],[850,.034,.105,.25]]:[[3200,0,.09,.24],[1400,.024,.13,.19]])){
+  const src=fx.createBufferSource(),f=fx.createBiquadFilter(),v=fx.createGain()
+  src.buffer=bed;f.type='bandpass';f.frequency.value=freq;f.Q.value=land?1.1:.68
+  const a=t+delay
+  v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(amp*power,a+.008)
+  v.gain.exponentialRampToValueAtTime(.0001,a+duration)
+  src.connect(f).connect(v).connect(fx.destination)
+  src.start(a,Math.random(),duration)
+ }
+}
+$('#paper').onclick=()=>{
+ paperOn=!paperOn
+ $('#paper').setAttribute('aria-pressed',String(paperOn))
+ if(paperOn){enablePaper();paperHit(false)}
+ else if(fx){volume.gain.cancelScheduledValues(fx.currentTime);volume.gain.value=0;fx.suspend()}
+}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('header'))enablePaper()},true)
+document.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft','Enter',' '].includes(e.key))enablePaper()},true)
+// Flatten the two printed surfaces once. The mesh samples the same ink while the page moves.
+const embedded=new Map()
+function embeddedImage(url){
+ if(url.startsWith('data:'))return url
+ if(!embedded.has(url))embedded.set(url,fetch(url).then(r=>r.blob()).then(blob=>new Promise((ok,fail)=>{
+  const reader=new FileReader()
+  reader.onload=()=>ok(reader.result);reader.onerror=fail;reader.readAsDataURL(blob)
+ })).catch(()=>''))
+ return embedded.get(url)
+}
+async function texture(face,w,h){
+ const copy=face.cloneNode(true)
+ copy.removeAttribute('style')
+ for(const im of copy.querySelectorAll('img'))im.src=await embeddedImage(im.src)
+ const css=$('style').textContent.replace(/([.\d]+)cqw/g,(_,n)=>Number(n)*w/50+'px')
+ const xml=new XMLSerializer().serializeToString(copy)
+ const content='<svg xmlns="http://www.w3.org/2000/svg" width="'+(w*2)+'" height="'+(h*2)+'" viewBox="0 0 '+w+' '+h+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style><![CDATA['+css+' .leaf{left:0!important;width:100%!important;box-shadow:none}.leaf:after{display:none} *{animation:none!important}]]></style>'+xml+'</div></foreignObject></svg>'
+ const im=new Image()
+ im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(content)
+ await im.decode()
+ const surface=document.createElement('canvas')
+ surface.width=2*w;surface.height=2*h
+ const c=surface.getContext('2d')
+ c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();c.fillRect(0,0,2*w,2*h)
+ c.drawImage(im,0,0)
+ return surface
+}
+const limit=(value,low,high)=>Math.min(high,Math.max(low,value))
+function curl(previous,forward,mobile,done){
+ const stage=document.createElement('div')
+ stage.className='turn';stage.inert=true
+ const w=Math.round(box.clientWidth/2),h=box.clientHeight
+ const old=forward?previous.at(-1):previous[0]
+ const reverse=forward?box.firstElementChild:box.lastElementChild
+ const back=mobile?document.createElement('article'):reverse
+ if(mobile)back.className='leaf'
+ if(!mobile){
+  stage.append(forward?previous[0]:previous[1])
+  reverse.style.visibility='hidden'
+ }
+ const shade=document.createElement('div'),canvas=document.createElement('canvas')
+ shade.className='shadow'
+ canvas.className='surface'
+ const scale=Math.min(devicePixelRatio*1.35,2)
+ canvas.width=3*w*scale;canvas.height=1.6*h*scale
+ const ctx=canvas.getContext('2d')
+ const sign=forward?1:-1
+ const origin=(mobile?(forward?1:2):1.5)*w
+ stage.append(shade,canvas)
+ box.after(stage)
+ $('#write').disabled=true
+ const pages=[]
+ const cover=old.cloneNode(true)
+ stage.append(cover)
+ Promise.all([texture(old,w,h),texture(back,w,h)]).then(maps=>{
+  pages.push(...maps);cover.remove()
+  if(stage.isConnected)paint()
+ }).catch(()=>{cover.remove()})
+ const nx=18,ny=10
+ // Affine triangles share vertices and overlap by a fraction of a pixel at seams.
+ function triangle(img,a,b,c,u,v,du,dv){
+  const A=(b.x-a.x)/du,B=(b.y-a.y)/du,C=(c.x-a.x)/dv,D=(c.y-a.y)/dv
+  if(Math.abs(A*D-B*C)<.001)return
+  const cx=(a.x+b.x+c.x)/3,cy=(a.y+b.y+c.y)/3
+  ctx.save();ctx.beginPath()
+  for(const p of [a,b,c]){
+   const dx=p.x-cx,dy=p.y-cy
+   ctx.lineTo(p.x+Math.sign(dx)*.88,p.y+Math.sign(dy)*.88)
+  }
+  ctx.closePath();ctx.clip()
+  ctx.transform(A,B,C,D,a.x-A*u-C*v,a.y-B*u-D*v)
+  ctx.drawImage(img,0,0)
+  ctx.restore()
+ }
+ let angle=0,speed=0,flex=0,twist=0,grab=.78,goal=0,held=true,impact=-1
+ let last=performance.now(),raf=0,complete=done,still=0
+ function paint(){
+  const rows=[],cells=[]
+  const sin=Math.sin(angle)
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height)
+  ctx.setTransform(scale,0,0,scale,origin*scale,h*.3*scale)
+  for(let j=0;j<=ny;j++){
+   const v=j/ny,distance=Math.abs(v-grab)
+   const theta=limit(angle-twist*distance**1.35,0,Math.PI)
+   const row=[]
+   let x=0,z=0
+   for(let k=0;k<=nx;k++){
+    const u=k/nx
+    if(k){
+     const a=limit(theta+flex*(1-.38*distance)*(((k-.5)/nx)**2-1/3),0,Math.PI)
+     x+=Math.cos(a)*w/nx
+     z+=Math.sin(a)*w/nx
+    }
+    const ripple=impact<0?0:w*.046*Math.exp(-impact*14)*Math.abs(Math.sin(impact*26-1.8*u))*u*u*(1.2-distance)
+    const depth=z+ripple,perspective=1/(1-depth/(w*5.8))
+    row.push({x:sign*x*perspective,y:h*(.5+(v-.5)*perspective)-depth*.028,z:depth})
+   }
+   rows.push(row)
+  }
+  const edge=rows[ny>>1][nx]
+  shade.style.cssText='width:39%;left:'+((mobile?(forward?5.5:55.5):30.5)+edge.x/w*38)+'%;opacity:'+(.9*sin)
+  if(!pages.length)return
+  for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){
+   const a=rows[j][k],b=rows[j][k+1],c=rows[j+1][k],d=rows[j+1][k+1]
+   cells.push({a,b,c,d,j,k,z:a.z+b.z+c.z+d.z})
+  }
+  cells.sort((a,b)=>a.z-b.z)
+  const sw=2*w/nx,sh=2*h/ny
+  for(const {a,b,c,d,j,k} of cells){
+   const slope=(b.x-a.x+d.x-c.x)*.5
+   const img=pages[sign*slope<0?1:0]
+   const step=slope<0?-sw:sw
+   const u=slope<0?2*w-k*sw:k*sw,v=j*sh
+   triangle(img,a,b,c,u,v,step,sh)
+   triangle(img,d,c,b,u+step,v+sh,-step,-sh)
+  }
+  // Shade the whole silhouette once so adjacent triangles have no bright seams.
+  const wash=ctx.createLinearGradient(0,0,sign*w*Math.cos(angle),.001)
+  wash.addColorStop(0,'rgba(45,23,11,'+sin*.26+')')
+  wash.addColorStop(.56,'rgba(84,48,15,'+sin*.065+')')
+  wash.addColorStop(1,'rgba(61,36,28,'+sin*.18+')')
+  ctx.globalCompositeOperation='source-atop'
+  ctx.fillStyle=wash
+  ctx.fillRect(-2*w,-h,4*w,h*3)
+  ctx.globalCompositeOperation='source-over'
+  if(sin>.1){
+   ctx.beginPath()
+   rows.forEach(row=>ctx.lineTo(row[nx].x,row[nx].y))
+   ctx.strokeStyle='rgba(113,67,12,.25)'
+   ctx.lineWidth=.75
+   ctx.stroke()
+  }
+ }
+ function tick(now){
+  if(!stage.isConnected)return
+  const span=limit((now-last)/1000,.001,.05)
+  last=now
+  const n=Math.ceil(span/.005),dt=span/n
+  for(let k=0;k<n;k++){
+   if(impact>=0){impact+=dt;continue}
+   if(held)speed+=((goal-angle)*1120-speed*61)*dt
+   else speed+=((goal===0?-1:1)*(11+31*Math.abs(Math.cos(angle)))-speed*2.4)*dt
+   angle=limit(angle+speed*dt,0,Math.PI)
+   const lift=Math.sin(angle),lag=Math.cos(angle)*lift
+   flex+=(limit(held?.9*lag+.13*speed:-.10*speed,-1.45,1.45)-flex)*dt*14
+   twist+=(limit(held?.92*lag+.067*speed:.048*speed,-.95,.95)-twist)*dt*15
+   if(!held&&angle===goal){
+    impact=0;flex=twist=0
+    paperHit(true,limit(Math.abs(speed)/6,.32,1));speed=0
+   }
+  }
+  if(Math.abs(speed)>.08)rustle(speed)
+  paint()
+  if(impact>.24){complete();return}
+  if(held&&Math.abs(goal-angle)<.001&&Math.abs(speed)<.01)still++
+  else still=0
+  raf=still<9?requestAnimationFrame(tick):0
+ }
+ function wake(){
+  still=0
+  if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}
+ }
+ function bend(progress,height){
+  grab=limit(height+.5,0,1)
+  goal=Math.acos(1-2*progress*(mobile?.68:1))
+  wake()
+ }
+ function glide(from,to,end,height){
+  held=false;complete=end;goal=to*Math.PI
+  if(height!==undefined)grab=height+.5
+  speed=to?Math.max(speed,2.6):Math.min(speed,-2.6)
+  wake()
+ }
+ paperHit(false)
+ if(done){
+  let start=performance.now()
+  function auto(now){
+   if(!stage.isConnected)return
+   const t=limit((now-start)/455,0,1)
+   goal=2.2*(.5-.5*Math.cos(t*Math.PI))
+   if(t<1)requestAnimationFrame(auto)
+   else glide(0,1,()=>{settle();done()})
+  }
+  requestAnimationFrame(auto);wake()
+ }
+ return {bend,glide}
+}
+function go(to,animate=true){
+ if(animate&&$('.turn')&&!grip)return
+ release(false,true)
+ const mobile=single.matches,old=page
+ page=Math.max(0,Math.min(last,to))
+ if(!mobile)page-=page%2
+ if(animate&&page===old&&box.childElementCount===(mobile?1:2))return
+ settle()
+ finishText()
+ const previous=[...box.children]
+ box.replaceChildren(leaf(page))
+ if(!mobile)box.append(leaf(page+1))
+ if(reduced.matches&&animate&&old!==page)paperHit(true)
+ if(!reduced.matches&&animate){
+  const write=prepareText()
+  if(previous.length&&old!==page)curl(previous,page>old,mobile,write)
+  else write()
+ }
+ update()
+}
+function update(){
+ const mobile=single.matches,i=page>>1
+ $('#count').textContent=entries[i][0]+'　'+String(mobile?page+1:i+1).padStart(2,'0')+' / '+(mobile?entries.length*2:entries.length)
+ $('#prev').disabled=!page
+ $('#next').disabled=page>=last-(mobile?0:1)
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-current',String(j===(i===0?0:i<7?1:i<entries.length-1?2:3))))
+}
+const step=d=>{if(!$('.turn'))go(page+d*(single.matches?1:2))}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#menu').onclick=$('#count').onclick=()=>$('#index').showModal()
+entries.forEach(([date,title],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=`<span>${date}</span>${title}`
+ b.onclick=()=>{$('#index').close();go(i*2)}
+ $('#toc').append(b)
+})
+for(const [label,i] of [['卷首',0],['研学',1],['走访',7],['尾声',entries.length-1]]){
+ const b=document.createElement('button')
+ b.textContent=label;b.onclick=()=>go(i*2);$('#tabs').append(b)
+}
+for(const d of document.querySelectorAll('dialog')) d.onclick=e=>{if(e.target===d||e.target.closest('.close'))d.close()}
+let grip=null,suppressClick=false
+function lift(g,forward){
+ if(grip!==g||g.sheet)return
+ const mobile=single.matches
+ const target=page+(mobile?1:2)*(forward?1:-1)
+ if(target<0||target>last)return
+ finishText()
+ const previous=[...box.children]
+ box.replaceChildren(leaf(target))
+ if(!mobile)box.append(leaf(target+1))
+ const write=reduced.matches?()=>{}:prepareText()
+ g.target=target
+ g.forward=forward
+ g.previous=previous
+ g.write=write
+ g.sheet=curl(previous,forward,mobile)
+ box.classList.add('dragging')
+ g.progress=.022
+ g.sheet.bend(g.progress,g.height)
+}
+function release(commit,instant=false){
+ const g=grip
+ if(!g)return
+ grip=null
+ clearTimeout(g.timer)
+ box.classList.remove('dragging')
+ if(box.hasPointerCapture(g.id))box.releasePointerCapture(g.id)
+ if(!g.sheet)return
+ suppressClick=true
+ const end=()=>{
+  settle()
+  if(commit){
+   page=g.target
+   update()
+   g.write()
+  }else{
+   finishText()
+   box.replaceChildren(...g.previous)
+  }
+ }
+ if(instant||reduced.matches){if(!instant)paperHit(true);end()}
+ else g.sheet.glide(g.progress,commit?1:0,end,g.height)
+}
+box.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||grip||$('.turn'))return
+ suppressClick=false
+ const r=box.getBoundingClientRect()
+ const side=e.clientX>r.left+r.width/2
+ const g=grip={id:e.pointerId,x:e.clientX,y:e.clientY,width:r.width/2,height:(e.clientY-r.top)/r.height-.5,side}
+ if(e.target.closest('button')){grip=null;return}
+ box.setPointerCapture(e.pointerId)
+ g.timer=setTimeout(()=>lift(g,side),190)
+}
+box.onpointermove=e=>{
+ const g=grip
+ if(!g||e.pointerId!==g.id)return
+ const dx=e.clientX-g.x
+ if(!g.sheet&&Math.abs(dx)<5)return
+ clearTimeout(g.timer)
+ if(!g.sheet){
+  box.setPointerCapture(g.id)
+  lift(g,single.matches?dx<0:g.side)
+ }
+ if(!g.sheet)return
+ const travel=dx*(g.forward?-1:1)
+ const extent=single.matches?g.width:Math.max(.88*g.width,2*Math.abs(g.x-innerWidth/2))
+ const now=performance.now(),next=limit(travel/extent,0,1)
+ g.velocity=(next-g.progress)*1000/Math.max(12,now-(g.moved||now-35))
+ g.moved=now
+ g.progress=next
+ g.height=Math.max(-.5,Math.min(.5,g.height+(e.clientY-g.y)/(g.width*1.34)))
+ g.y=e.clientY
+ g.sheet.bend(g.progress,g.height)
+}
+box.onpointerup=e=>{
+ if(grip?.id!==e.pointerId)return
+ const v=performance.now()-grip.moved<105?grip.velocity:0
+ release(grip.progress>.12&&(v>1.65||(v>-.95&&grip.progress>=(single.matches?.38:.5))))
+}
+box.onpointercancel=box.onlostpointercapture=e=>{if(grip?.id===e.pointerId)release(false)}
+window.addEventListener('blur',()=>release(false,true))
+box.oncontextmenu=e=>e.preventDefault()
+box.ondragstart=()=>false
+$('#pages').onclick=e=>{
+ if(e.detail&&suppressClick)return
+ const clip=e.target.closest('[data-note]')
+ if(clip){
+  const [title,date,...lines]=excerpts[clip.dataset.note]
+  $('#notes h3').textContent=title
+  $('#notes time').textContent='推文发布于 '+date
+  $('#notes section').replaceChildren(...lines.map(line=>{
+   const p=document.createElement('p')
+   p.textContent=line
+   return p
+  }))
+  $('#notes').showModal()
+  $('#notes').scrollTop=0
+  return
+ }
+ const img=e.target.closest('.photo')?.querySelector('img')
+ if(!img)return
+ $('#zoom img').src=img.src;$('#zoom img').alt=$('#zoom span').textContent=img.alt;$('#zoom').showModal()
+}
+document.onkeydown=e=>{
+ if(e.key==='Escape')release(false)
+ if($('dialog[open]'))return
+ if(e.key==='ArrowRight')step(1)
+ if(e.key==='ArrowLeft')step(-1)
+}
+single.onchange=()=>go(page,false)
+// The chronicle's seven stops include three sessions on July 13.
+const params=new URLSearchParams(location.search)
+const stop=params.get('stop')
+let opening=0
+if(location.protocol!=='file:'&&(params.get('from')==='chronicles'||/^[0-6]$/.test(stop))){
+ let target='./#/chronicles'
+ if(/^[0-6]$/.test(stop)){
+  const part=stop==='5'&&/^[12]$/.test(params.get('part'))?Number(params.get('part')):0
+  const spreads=[1,3,5,6,7,[8,9,7][part],10]
+  opening=2*spreads[Number(stop)]
+  target+='?stop='+stop+(part?'&part='+part:'')
+ }
+ $('#back').href=target
+ $('#back').lastChild.textContent='返回琢石纪事'
+}
+go(opening)
+let audio,timer,beat=0
+function play(){
+ const notes=[62,69,74,76,78,76,74,69,59,66,71,74,78,74,71,66,55,62,67,69,74,71,69,67,57,64,69,71,76,74,69,64]
+ const t=audio.currentTime,o=audio.createOscillator(),v=audio.createGain()
+ o.frequency.value=440*2**((notes[beat++%notes.length]-69)/12)
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.055,t+.04);v.gain.exponentialRampToValueAtTime(.0001,t+2.8)
+ o.connect(v).connect(audio.destination);o.start();o.stop(t+3)
+}
+$('#music').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;audio.close()}
+ else{audio=new AudioContext();play();timer=setInterval(play,520)}
+ $('#music').setAttribute('aria-pressed',String(!!timer))
+}
+</script>
+</html>
