@@ -1,10 +1,13 @@
 .landing{background:#fffef9;color:#123d33}
 .summer{height:100svh;min-height:390px;position:relative;isolation:isolate;color:white;background:#235643}
 .heroImage,.summer:after{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 46%;z-index:-2}
+.summer:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 46% 34% at 0% 0%,#021d15d6,transparent 74%)}
 .summer:after{content:'';z-index:-1;background:linear-gradient(#003c2452,#08372770 31%,#082f2747 41%,transparent 53%,transparent 78%,#03241eca)}
-.marks,.logos{display:flex;align-items:center;gap:15px;background:#fffffff0;padding:9px 18px;border-radius:12px;width:fit-content}
-.marks{position:absolute;top:22px;left:4%}
+.marks,.logos{display:flex;align-items:center;gap:15px;width:fit-content}
+.marks{position:absolute;top:22px;left:4%;gap:clamp(12px,1.6vw,26px);filter:drop-shadow(0 2px 4px #00150fc4) drop-shadow(0 6px 16px #00150f9e)}
 .marks img,.logos img{width:auto;height:clamp(55px,5vw,85px)}
+.marks img{height:clamp(64px,6vw,104px)}
+.marks img.svc{height:clamp(52px,4.9vw,84px)}
 .title{position:absolute;top:28%;transform:translateY(-50%);width:100%;text-align:center;color:#ecfff8;text-shadow:0 3px 14px #023d37aa;padding:0 5%}
 h1{font:normal min(8.2vw,14vh)/1.14 brush,KaiTi,serif}
 .title p{margin-top:1.6vh;letter-spacing:.18em;color:#fff;text-shadow:0 1px 4px #03362c,0 1px 14px #022f27;font-size:clamp(16px,1.4vw,25px);font-weight:600}
@@ -78,7 +81,7 @@ time{margin:16px 0 6px}
 .shelf>div{flex-basis:44%}
 }
 @media(max-width:760px){
-.marks{padding:6px 10px;top:18px;gap:8px}.marks img{height:42px}
+.marks{padding:0;top:18px;gap:8px}.marks img{height:46px}.marks img.svc{height:36px}
 .heroImage{object-position:58% center}
 h1{font-size:19vw}h1 span{display:block;font-size:11vw;margin-top:9px}
 .title{top:27%;padding:0 4%}
@@ -107,7 +110,7 @@ header,.news h2{margin-bottom:26px}header a{font-size:14px;gap:3px}
 
 .landing{--pine:#104e42;--mist:#e3f1e9;--light:#fffef9;--night:#0c423a;--ease:cubic-bezier(.22,.75,.25,1)}
 .summer .ridge{color:var(--light)}
-.marks,.logos{border:1px solid #ffffff99;background:#ffffffe0;box-shadow:0 6px 24px #001d181a;backdrop-filter:blur(16px);border-radius:20px}
+.logos{border:1px solid #ffffff99;background:#ffffffe0;box-shadow:0 6px 24px #001d181a;backdrop-filter:blur(16px);border-radius:20px;padding:9px 18px}
 .overview{background:linear-gradient(var(--light) 66%,var(--mist))}
 .journey{background:radial-gradient(ellipse at 24% 50%,#cde6d8,transparent 55%),var(--mist)}
 .news{position:relative;background:linear-gradient(var(--mist),var(--light) 32%);padding-bottom:clamp(105px,13vw,220px)}
