@@ -6,7 +6,6 @@ import {library,dates,stories,outcomeFor} from '../chronicles'
 import {picture} from '../homeData'
 import {show} from '../media'
 import Archive from '../Archive.vue'
-import Field from '../Field.vue'
 const route=useRoute(),router=useRouter()
 const tabs=[['stops','实践历程'],['posts','实践推文'],['voices','人物访谈']] as const
 const active=ref('stops')
@@ -181,8 +180,7 @@ watch(()=>route.fullPath,()=>{
 <button v-if="nextStop" class="next" @click="choose(day+1)"><small>下一站</small><span>{{ticketDate(nextStop.day)}}　{{nextStop.short}}　→</span></button>
 </div>
 </div>
-</section>
-<div v-if="day===6" class="mapArea"><Field/></div>
+ </section>
 </div>
 </section>
 <section id="posts" class="sec">
@@ -306,17 +304,11 @@ p{line-height:1.95;margin:8px 0 16px;color:#435c52}
 .choices{display:flex;align-items:center;gap:9px;justify-content:start;flex-wrap:wrap;margin:16px 0 28px}
 .choices button{padding:10px 17px;font-size:15px;border:1px solid var(--line);border-radius:32px;color:#3d5a4f;background:#fffef9b0;cursor:pointer}
 .choices [aria-pressed=true]{color:#fffef9;background:var(--pine);font-weight:500;border-color:var(--pine)}
-.foot,.mapArea{margin-top:40px;border-top:1px dashed #cfc4a6;padding-top:26px}
+.foot{margin-top:40px;border-top:1px dashed #cfc4a6;padding-top:26px}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:30px;font-size:14px;color:#6f6a54}
 .foot a,.foot button{color:var(--pine);font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .foot button{border:0;background:none;padding:0;font-family:inherit;font-size:inherit;cursor:pointer}
 .foot button:hover{text-decoration:underline}
-.mapArea :deep(.split){align-items:center}
-.mapArea :deep(.map){border-radius:16px}
-.mapArea :deep(.map button){border-radius:28px;padding:10px 14px;white-space:nowrap}
-.mapArea :deep(h2){font:700 28px var(--song);margin:18px 0}
-.mapArea :deep(p){line-height:1.9;color:#435c52;margin-bottom:20px}
-.mapArea :deep(.split>div:last-child button){padding:10px 16px;border-radius:30px;border:1px solid var(--line)}
 /* 推文列表 */
 .tools{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:6px}
 .tools label{display:flex;align-items:center;gap:10px;width:min(440px,70%);padding:0 16px;border:1px solid #c9bc9c;border-radius:32px;background:#fffef9}
@@ -386,7 +378,6 @@ article .back{display:inline-block;margin-bottom:12px}
  .gain{gap:12px;margin:20px 0 22px}
  .actions{gap:16px}
  .tools{gap:6px;font-size:14px}.tools label{width:100%}.tools input{font-size:13px}
- .mapArea :deep(.split){grid-template-columns:1fr}
  h2{font-size:27px}.foot{flex-direction:column;align-items:start;gap:10px;margin-top:28px}
 }
 @media(prefers-reduced-motion:no-preference){.jspread .postcard{animation:focusIn .48s ease-out}.jspread .sheet{animation:focusIn .48s ease-out}@keyframes focusIn{from{opacity:.5;transform:translateY(6px)}}}
