@@ -1,4 +1,4 @@
-import {createRouter,createWebHashHistory} from 'vue-router'
+import {createRouter,createWebHistory} from 'vue-router'
 import Home from '../pages/HomePage.vue'
 export const pages = [
  ['','首页',''],['team','寻光团队','认识实践团与我们的选题'],
@@ -7,9 +7,17 @@ export const pages = [
  ['results','寻光硕果','浏览实践作品与研究资料'],
  ['voice','山海传音','查看宣传海报与官方账号']
 ]
+const base=import.meta.env.BASE_URL
+
+// 兼容旧版 hash 链接（如 /#/culture?view=2、/zsxg/#/team）：在路由初始化前改写成 history 路径，旧分享链接不至于失效
+if(typeof window!=='undefined' && window.location.hash.startsWith('#/')){
+ const legacy=window.location.hash.slice(1)
+ window.history.replaceState(null,'',base.replace(/\/$/,'')+legacy)
+}
+
 const sectionTop=66
 export default createRouter({
- history:createWebHashHistory(),
+ history:createWebHistory(base),
  routes:[...pages.map(([slug,title])=>({path:'/'+slug,name:title,component:slug===''?Home:slug==='chronicles'?()=>import('../pages/Chronicles.vue'):slug==='team'?()=>import('../pages/TeamPage.vue'):slug==='culture'?()=>import('../pages/CulturePage.vue'):slug==='results'?()=>import('../pages/ResultsPage.vue'):()=>import('../pages/VoicePage.vue')})),{path:'/:pathMatch(.*)*',redirect:'/'}],
  scrollBehavior:(to,from,saved)=>{
   if(saved)return saved

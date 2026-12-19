@@ -1,6 +1,20 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import fs from 'node:fs'
 import path from 'path'
+
+// history 路由部署在 GitHub Pages 项目站点时，直接访问 /zsxg/team 这类深链会 404；
+// 复制一份 index.html 为 404.html，让 Pages 用 SPA 入口兜底，路由再按当前路径渲染
+function spaFallback() {
+  return {
+    name: 'spa-404-fallback',
+    apply: 'build' as const,
+    closeBundle() {
+      const dist = path.resolve(__dirname, 'dist')
+      fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'))
+    },
+  }
+}
 
 export default defineConfig(({ command }) => {
   const isDev = command === 'serve'
@@ -29,7 +43,7 @@ export default defineConfig(({ command }) => {
         },
       },
     },
-    plugins: [vue()],
+    plugins: [vue(), spaFallback()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

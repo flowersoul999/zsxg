@@ -17,7 +17,7 @@
 
 ## 技术栈与目录
 
-- Vue 3（Composition API）+ Vue Router（hash 路由）+ Vite + TypeScript；three 用于原石三维模型
+- Vue 3（Composition API）+ Vue Router（history 路由，无 `#`；构建时自动生成 `404.html` 兜底 GitHub Pages 深链刷新）+ Vite + TypeScript；three 用于原石三维模型
 - `src/pages/` 六个页面；`src/*.vue` 共用组件（相册、海报查看器、集章等）
 - `src/results.ts`、`src/press.ts`、`src/chronicles.ts`、`src/people.ts`、`src/homeData.ts` 等为结构化内容清单
 - `资料/` 四个文件夹（团队 / 纪事 / 成果 / 影像）接收按文件维护的补充材料，支持 `.txt/.jpg/.png/.webp/.mp4/.pdf`
