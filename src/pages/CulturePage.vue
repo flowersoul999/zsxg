@@ -44,7 +44,7 @@ function fail3d(){
 
 /* 形成动画 */
 const flowEl=ref<HTMLElement>(),pinEl=ref<HTMLElement>()
-const progress=ref(1)
+const progress=ref(1),animated=ref(true)
 const stage=computed(()=>Math.min(2,Math.floor(progress.value*3)))
 const clamp01=(n:number)=>Math.min(1,Math.max(0,n))
 const waterOff=computed(()=>1-clamp01(progress.value*2.2))
@@ -72,8 +72,9 @@ function measure(){
  raf=0
  stuck.value=(masthead.value?.getBoundingClientRect().bottom??1)<=1
  const el=flowEl.value,pin=pinEl.value
+ animated.value=!(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<=900)
  if(!el||!pin)return
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<=900){progress.value=1;return}
+ if(!animated.value){progress.value=1;return}
  const top=parseFloat(getComputedStyle(pin).top)||0
  const total=el.offsetHeight-innerHeight+top
  const r=el.getBoundingClientRect()
@@ -186,7 +187,7 @@ onUnmounted(()=>{
    <div class="vitrine animCard">
     <div class="vhead">
      <span class="spec"><i/>剖面 01 · 岩层裂隙</span>
-     <span class="tag">向下滚动 · 随进度显影</span>
+     <span class="tag">{{animated?'向下滚动 · 随进度显影':'三步看懂 · 形成过程'}}</span>
     </div>
     <div class="stageArea art">
      <svg class="rockSvg" viewBox="0 0 760 430" role="img" aria-label="岩层剖面示意：含铜地下水沿裂隙下渗，与含磷、铝的矿物相遇后，在裂隙中沉淀出绿松石">
@@ -225,7 +226,7 @@ onUnmounted(()=>{
    <div class="copy">
     <span class="eyebrow"><b>02</b>形成动画</span>
     <h2>跟着一滴水，走进岩层</h2>
-    <p class="lead">向下滚动，观察绿松石的形成过程。</p>
+    <p class="lead">{{animated?'向下滚动，观察绿松石的形成过程。':'看一滴水从裂隙下渗，与矿物相遇，最终沉淀成绿松石。'}}</p>
     <ol class="track">
      <li v-for="([name,desc],i) in stages" :key="name" :class="{on:stage===i,done:stage>i}">
       <span class="no">0{{i+1}}</span>
@@ -567,9 +568,10 @@ onUnmounted(()=>{
  .hero{grid-template-columns:1fr;gap:26px;padding:10px 6vw 36px}
  .scene{max-width:560px;padding:4px 0 12px 14px;margin-top:4px}
  .spread,.flowGrid{grid-template-columns:1fr;gap:30px}
+ .chapter .inner{padding-top:86px}
  .flow{height:auto}
  .flow .flowPin{position:static;height:auto;display:block;padding:0}
- .flowGrid{padding:clamp(44px,8vw,72px) 0}
+ .flowGrid{padding:86px 0}
  .copy .lead{max-width:none}
  .observe .vitrine,.craft .vitrine{width:100%;max-width:620px;margin:0 auto;aspect-ratio:1.08}
  .animCard{width:100%;max-width:620px;margin:0 auto}
