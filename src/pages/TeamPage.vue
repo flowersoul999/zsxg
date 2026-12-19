@@ -2,7 +2,7 @@
 import {ref,computed,nextTick,onMounted,onUnmounted} from 'vue'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Download,X,Plus,ChevronLeft,ChevronRight} from 'lucide-vue-next'
 import {people,filters,sheets} from '../people'
-import {group,picture,read} from '../homeData'
+import {picture,read} from '../homeData'
 import {poster,show,channels,positions} from '../media'
 import posts from '../posts.json'
 import Archive from '../Archive.vue'
@@ -22,6 +22,82 @@ const showingLeads=ref(false)
 const currentList=computed(()=>showingLeads.value?leads:members.value)
 const person=computed(()=>currentList.value[index.value])
 const photos:Record<number,string>={1:'5-1',2:'2-2',3:'3-5',4:'4-0',5:'0-3',6:'6-7',8:'8-1',9:'9-8'}
+const slides=[
+ {id:'9-0',title:'琢石寻光团队合影',label:'团队合影 · 2026 暑期社会实践'},
+ {id:'0-3',title:'暑期社会实践研讨会合影',label:'研讨会合影 · 2026.06'},
+ {id:'2-2',title:'在瞿光玉工作室观摩手工雕刻',label:'观摩手工雕刻 · 2026.07'},
+ {id:'7-0',title:'在十堰市档案馆开展文化课堂',label:'档案馆文化课堂 · 2026.07'}
+]
+const deck=ref<HTMLElement>()
+const active=ref(0),dragging=ref(false),gliding=ref(false)
+let dragId=-1,dragX=0,dragLeft=0,dragged=false,fling=0,lastX=0,lastT=0,snapTimer=0
+function stepOf(){
+ const el=deck.value!
+ const c=el.children
+ return c.length>1?(c[1] as HTMLElement).getBoundingClientRect().left-(c[0] as HTMLElement).getBoundingClientRect().left:el.clientWidth
+}
+function go(i:number){
+ const el=deck.value,n=slides.length
+ const next=Math.min(n-1,Math.max(0,i))
+ active.value=next
+ if(!el)return
+ gliding.value=true
+ clearTimeout(snapTimer)
+ el.scrollTo({left:stepOf()*next,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ snapTimer=window.setTimeout(()=>{gliding.value=false},460)
+}
+function onDeckScroll(){
+ const el=deck.value
+ if(!el||dragging.value)return
+ const i=Math.round(el.scrollLeft/stepOf())
+ if(i>=0&&i<slides.length)active.value=i
+}
+function deckDown(e:PointerEvent){
+ if((e.pointerType==='mouse'&&e.button!==0)||gliding.value)return
+ const el=deck.value!
+ dragId=e.pointerId
+ dragX=lastX=e.clientX
+ dragLeft=el.scrollLeft
+ dragged=false
+ fling=0
+ lastT=performance.now()
+}
+function deckMove(e:PointerEvent){
+ if(e.pointerId!==dragId)return
+ const dx=e.clientX-dragX
+ if(!dragged&&Math.abs(dx)>5){
+  dragged=true
+  dragging.value=true
+  deck.value!.setPointerCapture(dragId)
+ }
+ if(!dragged)return
+ const el=deck.value!
+ el.scrollLeft=dragLeft-dx
+ const now=performance.now(),dt=now-lastT
+ if(dt>0){fling=fling*.7+(-(e.clientX-lastX)/dt)*.3;lastX=e.clientX;lastT=now}
+}
+function deckUp(e:PointerEvent){
+ if(e.pointerId!==dragId)return
+ const el=deck.value!
+ dragId=-1
+ if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId)
+ if(!dragged)return
+ const pos=el.scrollLeft/stepOf()
+ let next=Math.round(pos)
+ if(fling>0.55)next=Math.max(next,Math.min(slides.length-1,Math.ceil(pos-0.02)))
+ else if(fling<-0.55)next=Math.min(next,Math.max(0,Math.floor(pos+0.02)))
+ go(next)
+ window.setTimeout(()=>{dragging.value=false},0)
+}
+function deckClick(e:MouseEvent){
+ if(dragged){e.preventDefault();e.stopPropagation()}
+}
+function deckKey(e:KeyboardEvent){
+ if(e.key==='ArrowLeft'){e.preventDefault();go(active.value-1)}
+ else if(e.key==='ArrowRight'){e.preventDefault();go(active.value+1)}
+}
+function openSlide(s:typeof slides[number]){show('image',0,picture(s.id),s.title)}
+onUnmounted(()=>clearTimeout(snapTimer))
 function jump(i:number){
  chapter.value=i
  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
@@ -73,8 +149,17 @@ async function profile(i:number,lead=showingLeads.value){
 </div>
 <div class="stage">
 <i class="plate" aria-hidden="true"/>
-<button class="groupShot" @click="show('image',0,group,'琢石寻光团队合影')"><img :src="group" alt="琢石寻光团队合影"><span class="chip">团队合影 · 2026 暑期社会实践</span><Expand/></button>
-<button class="mini" @click="show('image',0,picture('0-3'),'实践团研讨合影')"><img :src="picture('0-3')" alt="实践团研讨合影"><span>2026.06 · 实践研讨会</span></button>
+<div ref="deck" class="deck" :class="{dragging,gliding}" tabindex="0" role="region" aria-roledescription="轮播" aria-label="团队合影与实践活动照片"
+@scroll.passive="onDeckScroll" @pointerdown="deckDown" @pointermove="deckMove" @pointerup="deckUp" @pointercancel="deckUp" @click.capture="deckClick" @keydown="deckKey">
+<button v-for="(s,i) in slides" :key="s.id" type="button" class="slide" role="group" aria-roledescription="幻灯片" :aria-label="`第 ${i+1} 张，共 ${slides.length} 张：${s.title}`" @click="openSlide(s)">
+<img :src="picture(s.id)" :alt="s.title" draggable="false"><span class="chip">{{s.label}}</span><Expand/>
+</button>
+</div>
+<div class="deckBar">
+<div class="pips"><button v-for="(s,i) in slides" :key="s.id" type="button" :aria-label="`查看第 ${i+1} 张：${s.title}`" :aria-current="active===i" @click="go(i)"/></div>
+<span class="count" aria-hidden="true"><b>{{active+1}}</b> / {{slides.length}}</span>
+<div class="deckNav"><button type="button" aria-label="上一张" :disabled="active===0" @click="go(active-1)"><ChevronLeft :size="18"/></button><button type="button" aria-label="下一张" :disabled="active===slides.length-1" @click="go(active+1)"><ChevronRight :size="18"/></button></div>
+</div>
 </div>
 </section>
 </div>
@@ -139,7 +224,7 @@ async function profile(i:number,lead=showingLeads.value){
 header{display:flex;gap:26px;align-items:center;padding:0 6vw;height:88px;color:#1d4c41;font-size:15px}
 header a:hover{color:#0b6b5b}
 header b{font:normal 26px brush,KaiTi,serif;border-left:1px solid #103f3d33;padding-left:24px;color:#123d33}
-.hero{flex:1;display:grid;grid-template-columns:1.02fr 1.06fr;gap:4.6vw;align-items:center;padding:20px 6vw 64px}
+.hero{flex:1;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.06fr);gap:4.6vw;align-items:center;padding:20px 6vw 64px}
 .eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:14px;font-weight:600;letter-spacing:.09em;color:#2b6a58}
 .eyebrow b{font:normal 13px Georgia,serif;letter-spacing:.06em;color:#0b6a58;opacity:.8}
 .copy .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:#b5872f}
@@ -151,18 +236,35 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .cta{display:flex;align-items:center;gap:14px 26px;margin-top:30px;flex-wrap:wrap}
 .facts{font-size:14px;color:#5a766d;letter-spacing:.02em}
 .facts b{font:normal 19px Georgia,serif;color:#0f6b58;margin-right:2px}
-.stage{position:relative;padding:10px 0 44px 34px}
+.stage{position:relative;padding:10px 0 0 34px}
 .plate{position:absolute;right:-22px;top:-14px;width:74%;height:82%;border-radius:26px;background:linear-gradient(160deg,#dcecdd,#c9e2d0);transform:rotate(2.2deg);z-index:0}
 .plate:after{content:'';position:absolute;right:26px;top:22px;width:130px;height:130px;border-radius:50%;border:1.5px solid #ffffffb0}
-.groupShot{position:relative;z-index:2;display:block;width:100%;border-radius:22px;overflow:hidden;border:7px solid #fffef9;background:#e8f1e8;box-shadow:0 34px 60px -26px #0c3a2d66;cursor:zoom-in}
-.groupShot img{width:100%;aspect-ratio:1.42;object-fit:cover;transition:transform .6s}
-.groupShot:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 62%,#06271e66)}
-.groupShot:hover img{transform:scale(1.03)}
-.chip{position:absolute;z-index:2;right:70px;bottom:16px;color:#fff;font-size:13px;letter-spacing:.06em;white-space:nowrap;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px);padding:9px 15px;border-radius:30px}
-.groupShot svg{position:absolute;z-index:2;right:16px;bottom:14px;width:42px;height:42px;padding:11px;border-radius:50%;color:#fff;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px)}
-.mini{position:absolute;z-index:3;left:-30px;bottom:-8px;width:clamp(150px,15vw,206px);display:block;text-align:left;padding:0 0 4px;border:6px solid #fffef9;border-radius:14px;overflow:hidden;background:#fffef9;box-shadow:0 22px 40px -16px #0c3a2d66;transform:rotate(-3deg);cursor:zoom-in}
-.mini img{width:100%;aspect-ratio:1.38;object-fit:cover;border-radius:8px}
-.mini span{display:block;font-size:12px;color:#56736a;letter-spacing:.04em;padding:7px 4px 3px}
+.deck{--peek:58px;--gap:12px;position:relative;z-index:2;display:flex;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:6px;scrollbar-width:none;padding:6px 6px 28px;margin:-6px -6px -12px;border-radius:24px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.deck::-webkit-scrollbar{display:none}
+.deck:is(.dragging,.gliding){scroll-snap-type:none}
+.deck.dragging{cursor:grabbing}
+.deck:focus-visible{outline:2px solid #0f6b58;outline-offset:4px}
+.deck:after{content:'';flex:0 0 calc(var(--peek) - var(--gap))}
+.slide{position:relative;flex:0 0 calc(100% - var(--peek));display:block;text-align:left;overflow:hidden;scroll-snap-align:start;border:6px solid #fffef9;border-radius:20px;background:#e8f1e8;box-shadow:0 26px 50px -26px #0c3a2d66;cursor:zoom-in}
+.slide img{width:100%;aspect-ratio:1.42;object-fit:cover;pointer-events:none;transition:transform .6s}
+.slide:hover img{transform:scale(1.03)}
+.slide:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 60%,#06271e6b)}
+.chip{position:absolute;z-index:2;left:14px;bottom:14px;color:#fff;font-size:13px;letter-spacing:.06em;white-space:nowrap;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px);padding:9px 15px;border-radius:30px}
+.slide svg{position:absolute;z-index:2;right:12px;bottom:12px;width:40px;height:40px;padding:10px;border-radius:50%;color:#fff;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px)}
+.deckBar{position:relative;z-index:2;display:flex;align-items:center;gap:16px;margin-top:16px}
+.pips{display:flex;align-items:center;gap:6px}
+.pips button{display:flex;align-items:center;width:22px;height:18px;padding:0;transition:width .3s}
+.pips button:before{content:'';width:100%;height:3px;border-radius:3px;background:#c9dbce;transition:background .25s}
+.pips button[aria-current=true]{width:40px}
+.pips button[aria-current=true]:before{background:var(--green)}
+.pips button:hover:before{background:#6da08f}
+.count{font:normal 13px Georgia,serif;color:#5a766d;letter-spacing:.05em}
+.count b{font-weight:700;color:#0f4d40}
+.deckNav{display:flex;gap:8px;margin-left:auto}
+.deckNav button{width:38px;height:38px;border-radius:50%;border:1px solid #104e4233;background:#fffef9;color:var(--green)}
+.deckNav button:hover:not(:disabled){background:var(--green);border-color:var(--green);color:#fffef9}
+.deckNav button:disabled{opacity:.35;cursor:default}
+.deckNav svg{width:18px;height:18px}
 .directory{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-evenly;flex-wrap:nowrap;gap:0;min-height:66px;background:#fffef9f2;backdrop-filter:blur(14px);border-top:1px solid #dfe9dc;border-bottom:1px solid #dfe9dc;padding:0 5%;transition:padding-right .3s}
 @media(min-width:901px){
  .directory{position:sticky;top:0}
@@ -182,10 +284,11 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .team .pill:hover{background:#f6d784;color:#123e35;border-color:transparent;transform:translateY(-2px)}
 .pill svg,.tools svg{width:18px;height:18px}
 .directory,.tools,.social,.filters,.sources,.switch{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.spread{display:grid;grid-template-columns:1fr 1.18fr;gap:5vw;align-items:center}
-#chapter1{grid-template-columns:1.45fr 1fr}
-.poster{position:relative}
-.full{border-radius:14px;overflow:hidden;box-shadow:0 26px 50px -24px #0c3a2d55;cursor:zoom-in}
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:5vw;align-items:center}
+#chapter1{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.poster{position:relative;min-width:0}
+.full{display:block;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 26px 50px -24px #0c3a2d55;cursor:zoom-in}
+.poster .full img{display:block;width:100%;height:auto}
 .spot{border-radius:30px;color:white;background:#083d32db;box-shadow:0 0 0 4px #ffffff50}
 .tools{margin:24px 0;gap:14px}
 .tools a{border:1px solid #104e4240;border-radius:40px;padding:11px 18px;font-size:15px;color:var(--green)}
@@ -242,12 +345,11 @@ dialog{width:min(94vw,480px);border-radius:20px}
 @media(max-width:950px){.leads{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){
  .masthead{min-height:0}
- .spread,.hero,#chapter1{grid-template-columns:1fr;gap:34px}
+ .spread,.hero,#chapter1{grid-template-columns:minmax(0,1fr);gap:34px}
  .hero{padding:24px 6% 46px}
  .copy p{max-width:none}
- .stage{padding:8px 20px 40px 0;margin-top:4px}
+ .stage{padding:6px 0 0;margin-top:4px}
  .plate{right:-8px;top:-10px}
- .mini{left:-14px;bottom:-22px}
  .roster{grid-template-columns:1fr 1fr}
  .steps a{grid-template-columns:auto 1fr auto;gap:12px}
  .steps span{grid-row:2;grid-column:1/4}
@@ -269,11 +371,15 @@ dialog{width:min(94vw,480px);border-radius:20px}
  .copy h2{margin-bottom:16px}
  .cta{margin-top:24px;gap:12px 18px}
  .facts{font-size:13px}
- .groupShot{border-width:5px;border-radius:18px}
- .groupShot svg{width:36px;height:36px;padding:9px;right:10px;bottom:10px}
- .chip{font-size:11px;padding:7px 11px;right:auto;left:10px;top:10px;bottom:auto}
- .mini{width:clamp(118px,34vw,150px);border-width:4px;left:-8px;bottom:-18px}
- .mini span{font-size:10px;padding:5px 3px 2px}
+ .deck{--peek:34px;--gap:10px;padding:4px 4px 22px;margin:-4px -4px -8px;scroll-padding-left:4px}
+ .slide{border-width:5px;border-radius:16px}
+ .slide svg{width:34px;height:34px;padding:8px;right:8px;bottom:8px}
+ .chip{font-size:11px;padding:7px 11px;left:10px;bottom:10px}
+ .deckBar{gap:10px;margin-top:12px}
+ .pips button{width:16px;height:16px}
+ .pips button[aria-current=true]{width:28px}
+ .deckNav{gap:6px}
+ .deckNav button{width:34px;height:34px}
  .directory{padding:0 2%}.directory button{padding:14px 2px;font-size:12px;letter-spacing:0}
  .directory button[aria-current=true]:after{width:18px;height:2px}
  .roster button{position:relative;flex-direction:column;justify-content:center;text-align:center;gap:10px}
