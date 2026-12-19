@@ -386,11 +386,11 @@ const panoramas={
  12:['museum','桃花源绿松石博物馆里的矿料和器物'],
  13:['homeward','穿过竹山的夏日山路']
 }
-const source={'stone':'stone.png','ore':'ore.webp','valley':'valley.png'}
+const source={'stone':'journal-stone.webp','ore':'ore.webp','valley':'valley.png'}
 for(const [key] of Object.values(panoramas))source[key]='journal-art/'+key+'.webp'
 for(const [key] of Object.values(paintings))source[key]='journal-art/'+key+'.webp'
-for(const [id] of Object.values(extraPrints))source[id]='field/'+id+'.jpg'
-for(const e of entries) for(const id of [e[2]]) if(/^\d-/.test(id)) source[id]='field/'+id+'.jpg'
+for(const [id] of Object.values(extraPrints))source[id]='field/'+id+'-1024.webp'
+for(const e of entries) for(const id of [e[2]]) if(/^\d-/.test(id)) source[id]='field/'+id+'-1024.webp'
 const single=matchMedia('(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5)')
 const route=`<svg class="route" viewBox="0 0 420 90" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
 <path d="M39 46Q80 -5 144 32T253 35T379 42" stroke-dasharray="5 7"/>
@@ -402,7 +402,7 @@ const route=`<svg class="route" viewBox="0 0 420 90" fill="none" stroke="current
 function sketch(i){
  if(paintings[i]){
   const [key,title]=paintings[i]
-  return '<button class="scene watercolor" aria-label="放大插画 · '+title+'"><img src="'+source[key]+'" alt="'+title+' · 根据现场照片绘制的水彩插画"></button>'
+  return '<button class="scene watercolor" aria-label="放大插画 · '+title+'"><img decoding="async" src="'+source[key]+'" alt="'+title+' · 根据现场照片绘制的水彩插画"></button>'
  }
  const ink='#103b51',blue='#00c5b1',gold='#ffb716',paper='#fff9e5',red='#fa522a'
  const path=(d,f='none',s=ink)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'"/>'
@@ -439,7 +439,7 @@ function sketch(i){
  return '<svg class="scene" aria-hidden="true" viewBox="0 0 400 180" stroke="'+ink+'" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><ellipse cx="199" cy="110" rx="174" ry="53" fill="#dbc08935" stroke="none"/>'+scenes[i]+'</svg>'
 }
 function photo(id,caption){
- return `<button class="photo"><img src="${source[id]}" alt="${caption}">${caption}</button>`
+ return `<button class="photo"><img decoding="async" src="${source[id]}" alt="${caption}">${caption}</button>`
 }
 // Maple veneer with grain that follows the length of the desk.
 function paintDesk(){
@@ -523,7 +523,7 @@ function stamp(i,date){
 }
 function panorama(i){
  const [key,title]=panoramas[i]
- return '<button class="pano watercolor" aria-label="放大跨页插画 · '+title+'"><img src="'+source[key]+'" alt="'+title+' · 水彩插画"></button>'
+ return '<button class="pano watercolor" aria-label="放大跨页插画 · '+title+'"><img decoding="async" src="'+source[key]+'" alt="'+title+' · 水彩插画"></button>'
 }
 function leaf(n){
  const i=Math.floor(n/2),right=n%2,[date,title,id,caption,text,place,heading,body,other,note]=entries[i]
@@ -620,6 +620,36 @@ function settle(){
  $('.turn')?.remove()
  for(const el of box.children)el.style.visibility=''
  $('#write').disabled=false
+}
+// Warm the next spreads once the current page has settled, so turning a page
+// never waits on a slow network for its photo or painting.
+const warmed=new Set()
+let warmTimer=0
+function spreadKeys(i){
+ const keys=[]
+ const e=entries[i]
+ if(e&&source[e[2]])keys.push(e[2])
+ if(extraPrints[i])keys.push(extraPrints[i][0])
+ if(paintings[i])keys.push(paintings[i][0])
+ if(panoramas[i])keys.push(panoramas[i][0])
+ return keys.filter((k,j)=>k&&keys.indexOf(k)===j)
+}
+function warm(from,tries=0){
+ clearTimeout(warmTimer)
+ warmTimer=setTimeout(()=>{
+  if($('.turn')||coverFrame||coverDrag){warm(from,tries);return}
+  // Never compete with the page that is still on screen.
+  if([...box.querySelectorAll('img')].some(im=>!im.complete)&&tries<12){warm(from,tries+1);return}
+  const i=from>>1
+  for(let d=1;d<=2;d++)for(const k of spreadKeys(i+d)){
+   const u=source[k]
+   if(!u||warmed.has(u))continue
+   warmed.add(u)
+   const pick=new Image()
+   pick.decoding='async'
+   pick.src=u
+  }
+ },tries?400:800)
 }
 $('#write').onclick=()=>writing?finishText():prepareText()()
 // One soft filtered paper sound, plus gentle pick-up and landing swishes.
@@ -979,6 +1009,7 @@ function go(to,animate=true){
   else write()
  }
  update()
+ warm(page)
 }
 function update(){
  const mobile=single.matches,i=page>>1
