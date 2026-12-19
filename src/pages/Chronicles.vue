@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch,onMounted,onUnmounted} from 'vue'
 import {useRoute} from 'vue-router'
-import {ArrowLeft,ArrowRight,ArrowUpRight,ChevronLeft,ChevronRight,Expand,Search} from 'lucide-vue-next'
+import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Search} from 'lucide-vue-next'
 import {library,dates,stories} from '../chronicles'
 import {picture} from '../homeData'
 import {show} from '../media'
@@ -16,12 +16,20 @@ const event=computed(()=>dates[day.value])
 const post=computed(()=>library[event.value.items[part.value]])
 const story=computed(()=>stories[voice.value])
 const strip=ref<HTMLElement>()
+const pad=(n:number)=>String(n).padStart(2,'0')
+const ticketDate=(s:string)=>{const m=s.match(/(\d+)\s*月\s*(\d+)/);return m?m[1]+'.'+m[2]:s}
+const nextStop=computed(()=>dates[day.value+1])
+const placeLabel=computed(()=>post.value.i===8?'问卷整理教室':post.value.i===9?event.value.short:post.value.place)
+const mast=computed(()=>selected.value?{eyebrow:'推文原文　·　纪事',lede:'查看原文全文，或返回列表继续浏览其他推文。'}
+ :view.value==='posts'?{eyebrow:'推文档案　·　十篇',lede:'按类别筛选，或搜索标题、正文、主编与地点，找到你想读的那一篇。'}
+ :view.value==='voices'?{eyebrow:'人物访谈　·　走访与座谈',lede:'听传承人、指导老师与商户讲述他们眼中的绿松石。'}
+ :{eyebrow:'行程手账　·　七站印记',lede:'每一站都留一张票根：从专家座谈到博物馆研学，七站行程、十篇推文。'})
 function choose(n:number){
  day.value=n;part.value=0
 }
 function centerDate(){
-  const bar=strip.value,el=bar?.children[day.value] as HTMLElement
-  if(bar&&el)bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.clientWidth)/2
+ const bar=strip.value,el=bar?.children[day.value] as HTMLElement
+ if(bar&&el)bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.clientWidth)/2
 }
 watch([strip,day],centerDate,{flush:'post'})
 onMounted(()=>window.addEventListener('resize',centerDate))
@@ -50,8 +58,10 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 <div class="chron">
 <header><div class="width"><RouterLink to="/"><ArrowLeft :size="17"/>返回首页</RouterLink><b>琢石寻光</b></div></header>
 <div class="width">
-<div class="mast"><h1>琢石纪事</h1>
-<nav aria-label="纪事栏目"><RouterLink v-for="[slug,label] in tabs" :key="slug" :class="{active:view===slug}" :to="{path:'/chronicles',query:{view:slug||undefined}}">{{label}}</RouterLink></nav></div>
+<div class="mast">
+<div class="mast-copy"><span class="eyebrow">{{mast.eyebrow}}</span><h1>琢石纪事</h1><p class="lede">{{mast.lede}}</p></div>
+<nav aria-label="纪事栏目"><RouterLink v-for="[slug,label] in tabs" :key="slug" :class="{active:view===slug}" :to="{path:'/chronicles',query:{view:slug||undefined}}">{{label}}</RouterLink></nav>
+</div>
 <article v-if="selected" :key="selected.id">
 <RouterLink class="back" :to="{path:'/chronicles',query:{view:view||undefined}}"><ArrowLeft :size="16"/>返回{{tabs.find(t=>t[0]===view)?.[1]}}</RouterLink>
 <h2>{{selected.title}}</h2>
@@ -85,75 +95,137 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 <p>根据团队公众号的座谈、工作室交流及市场走访记录整理，采用第三人称转述。</p>
 </template>
 <template v-else>
-<div class="rail"><button aria-label="前一个活动日" :disabled="!day" @click="choose(day-1)"><ChevronLeft/></button>
-<div class="dates" ref="strip"><button v-for="(d,i) in dates" :key="d.day" :aria-pressed="day===i" @click="choose(i)">{{d.day}}</button></div>
-<button aria-label="后一个活动日" :disabled="day===dates.length-1" @click="choose(day+1)"><ChevronRight/></button></div>
+<div class="journey">
+<div class="tk-head"><b>行程票根</b><i></i><span>点选日期，翻看当日记录</span><em>{{pad(day+1)}} / {{pad(dates.length)}}</em></div>
+<div class="tickets" ref="strip" aria-label="行程日期">
+<button v-for="(d,i) in dates" :key="d.day" class="ticket" :class="{on:day===i}" :aria-pressed="day===i" @click="choose(i)">
+<i>No.{{pad(i+1)}}</i><b>{{ticketDate(d.day)}}</b><span>{{d.short}}</span><u v-if="d.items.length>1">{{d.items.length}}</u></button>
+</div>
 <div v-if="event.items.length>1" class="choices"><button v-for="(i,k) in event.items" :key="i" :aria-pressed="part===k" @click="part=k">{{library[i].place}}</button></div>
-<section class="spread" :key="post.id+day" aria-live="polite">
-<button class="photoBox" @click="show('image',0,post.cover,post.heading)"><img :src="post.cover" :alt="post.heading"><Expand/><span>2026 年 {{event.day}}</span></button>
-<div><small>{{post.category}}　／　{{post.i===8?'问卷整理教室':post.place}}</small>
-<h2>{{post.heading}}</h2><p>{{post.summary}}</p><h3>实践收获</h3><p>{{post.detail}}</p>
-<RouterLink class="pill" :to="link(post.i)">查看完整活动记录 <ArrowUpRight/></RouterLink></div>
+<section class="spread jspread" :key="post.id+day" aria-live="polite">
+<div class="postcard">
+<span class="tape"></span>
+<button class="photoBox" @click="show('image',0,post.cover,post.heading)"><img :src="post.cover" :alt="post.heading"><Expand/></button>
+<p class="cap">{{event.day}}　·　{{placeLabel}}</p>
+<span class="seal">第<b>{{pad(day+1)}}</b>站</span>
+</div>
+<div class="sheet">
+<span class="kicker"><b>No.{{pad(day+1)}}</b>　{{post.category}}　·　实践手记</span>
+<h2>{{post.heading}}</h2>
+<p class="lead">{{post.summary}}</p>
+<div class="gain"><b>01</b><div><strong>实践收获</strong><p>{{post.detail}}</p></div></div>
+<div class="actions">
+<RouterLink class="pill" :to="link(post.i)">查看完整活动记录 <ArrowUpRight/></RouterLink>
+<button v-if="nextStop" class="next" @click="choose(day+1)"><small>下一站</small><span>{{ticketDate(nextStop.day)}}　{{nextStop.short}}　→</span></button>
+</div>
+</div>
 </section>
 <div v-if="day===6" class="mapArea"><Field/></div>
 <div class="foot"><span>湖北汽车工业学院　·　2026 暑期社会实践</span><RouterLink to="/chronicles?view=posts">全部 {{library.length}} 篇推文 <ArrowRight/></RouterLink></div>
+</div>
 </template>
 </div></div>
 </template>
 <style scoped>
-.chron{background:#f8faf5;min-height:100svh;padding-bottom:6vw;color:#103f36;--line:#cbdcd2}
+.chron{background:radial-gradient(#ded4bb 1px,transparent 1.2px) 0 0/20px 20px,#f6f1e4;min-height:100svh;padding-bottom:3vw;color:#103f36;--line:#d8cfb6;--pine:#104e42;--gold:#b5872f;overflow-x:clip}
 .width{width:min(88%,1320px);margin:auto}
 header{background:#0b493d;color:#f6fff4}
-header .width,.mast,.tools,.rail,.choices,.foot,.recommend{display:flex;align-items:center;justify-content:space-between;gap:18px}
-header .width{height:84px;justify-content:start}
+header .width{height:84px;display:flex;align-items:center;gap:18px}
 header b{font:26px brush,KaiTi,serif;border-left:1px solid #ffffff60;padding-left:18px}
+header a{display:inline-flex;align-items:center;gap:6px}
 header a:hover{color:#ffe4ac}
-.mast{margin:clamp(30px,4vw,64px) 0 34px}
-h1{font:500 clamp(42px,5.2vw,90px)/1.2 var(--song);letter-spacing:.06em}
-nav{background:#e3efe6;padding:5px;border-radius:40px}
-nav a,.choices button,.pill{padding:12px 24px;border-radius:32px;font-size:16px}
-nav .active,.choices [aria-pressed=true],.pill{color:white;background:#0c5244;font-weight:500}
-.pill{margin:10px 18px 0 0}
-.pill:hover{background:#176c58;transform:translateY(-2px)}
-.pill svg,.recommend svg{width:18px}
-.rail{margin-bottom:30px}
-.rail>button{border:1px solid var(--line);border-radius:50%;width:40px;height:40px;flex:none}
-.rail>button:disabled{opacity:.3;cursor:default}
-.dates{display:flex;flex:1;overflow:auto;position:relative;scrollbar-width:none;scroll-behavior:auto}
-.dates button{flex:1 0 113px;position:relative;padding:8px 0 32px;color:#537466;white-space:nowrap}
-.dates button:before,.dates button:after{content:'';position:absolute;background:#afc9ba;bottom:12px;height:1px;width:100%}
-.dates button:after{height:9px;width:9px;bottom:8px;border-radius:50%}
-.dates [aria-pressed=true]{color:#064439;font-weight:bold}
-.dates [aria-pressed=true]:after,.dates button:hover:after{background:#085745;box-shadow:0 0 0 4px #fafbf6,0 0 0 5px #085745}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:36px;padding:38px 0 22px}
+.eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600;letter-spacing:.09em;color:#7a6230}
+.eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:var(--gold)}
+h1{font:normal clamp(46px,5.4vw,78px)/1.18 var(--song);letter-spacing:.07em;color:#143f35;margin:8px 0 8px}
+.lede{font-size:15px;line-height:1.7;color:#655f4a;margin:0}
+nav{display:flex;background:#e9e2cd;padding:5px;border-radius:40px;flex:none;margin-bottom:8px}
+nav a{padding:12px 25px;border-radius:32px;font-size:15.5px;line-height:1.4;color:#5f5a45;white-space:nowrap}
+nav .active{background:var(--pine);color:#fffef9;font-weight:600}
+/* 行程票根 */
+.tk-head{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.tk-head b{font:600 15px var(--song);letter-spacing:.06em;color:#143f35}
+.tk-head i{width:1px;height:12px;background:#c9bc9c}
+.tk-head span{font-size:12.5px;color:#847a5e}
+.tk-head em{margin-left:auto;font:600 13px Georgia,serif;color:#847a5e;letter-spacing:.06em}
+.tickets{display:flex;gap:11px;padding:12px 2px 22px;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto}
+.tickets::-webkit-scrollbar{display:none}
+.ticket{position:relative;width:132px;flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:#fffef9;border:1px solid #d8cfb6;border-radius:6px 14px 14px 6px;padding:11px 10px 11px 21px;text-align:left;cursor:pointer;box-shadow:0 8px 16px -12px #3b2f1477;transition:transform .2s,background .2s,box-shadow .2s}
+.ticket:before{content:'';position:absolute;left:9px;top:7px;bottom:7px;border-left:1.5px dashed #d3c7a9}
+.ticket:after{content:'';position:absolute;left:-5px;top:50%;width:9px;height:9px;border-radius:50%;background:#f6f1e4;border-right:1px solid #d8cfb6;transform:translateY(-50%)}
+.ticket i{font:italic 12px Georgia,serif;color:#a08a5c;letter-spacing:.04em}
+.ticket b{font:700 26px/1.25 var(--song);color:#123f34;letter-spacing:.01em}
+.ticket span{font-size:12.5px;color:#6b6a55;white-space:nowrap}
+.ticket u{text-decoration:none;position:absolute;right:7px;top:7px;font-size:10.5px;font-weight:600;background:var(--pine);color:#fffef9;border-radius:9px;padding:0 6px;line-height:16px}
+.ticket:hover{border-color:#b9ab88}
+.ticket.on{background:var(--pine);border-color:var(--pine);transform:translateY(-7px);box-shadow:0 18px 26px -16px #0c3a2daa}
+.ticket.on:before{border-color:#ffffff55}
+.ticket.on i{color:#f0d58f}
+.ticket.on b{color:#fffef9}
+.ticket.on span{color:#d3e9df}
+/* 手账跨页 */
 .spread{display:grid;grid-template-columns:1.27fr 1fr;align-items:center;gap:5vw}
-.photoBox{position:relative;overflow:hidden;display:block;width:100%;border-radius:16px}
-.spread img{aspect-ratio:1.32;object-fit:cover}
-.photoBox svg,.photoBox span{position:absolute;right:18px;bottom:18px;border:1px solid #ffffff66;background:#073a32a6;backdrop-filter:blur(12px);color:white;padding:11px 17px;border-radius:36px;font-size:14px}
-.photoBox span{right:auto;left:18px}
-.photoBox svg{padding:11px;width:44px;height:44px}
+.photoBox{position:relative;overflow:hidden;display:block;width:100%;border-radius:16px;cursor:zoom-in}
+.spread img{width:100%;aspect-ratio:1.32;object-fit:cover}
+.photoBox svg{position:absolute;right:14px;bottom:14px;width:44px;height:44px;padding:11px;border-radius:50%;border:1px solid #ffffff5c;background:#06271eb5;backdrop-filter:blur(12px);color:#fff}
 small{display:block;font-size:14px;line-height:1.75;color:#407360}
 h2,h3{font:700 clamp(30px,2.7vw,48px)/1.4 var(--song);margin:14px 0;text-wrap:balance}
 h3{font-size:21px;margin:19px 0 6px}
 p{line-height:1.95;margin:8px 0 16px;color:#435c52}
-.foot,.mapArea{margin-top:52px;border-top:1px solid var(--line);padding-top:28px}
+.jspread{grid-template-columns:1.08fr 1fr;gap:72px;align-items:center;padding:26px 0 40px}
+.postcard{position:relative;background:#fffef9;border-radius:4px;padding:12px 12px 54px;transform:rotate(-1.7deg);box-shadow:0 30px 50px -26px #3b2f1466,0 0 0 1px #e2d9c1}
+.postcard .photoBox{border-radius:2px}
+.jspread .photoBox img{aspect-ratio:1.4}
+.postcard .photoBox svg{right:12px;bottom:12px;width:40px;height:40px;padding:10px}
+.tape{position:absolute;z-index:2;left:50%;top:-15px;width:118px;height:28px;margin-left:-59px;background:#e6d29acc;transform:rotate(-3deg);box-shadow:0 2px 4px #3b2f1422;border-left:1px dashed #ffffff88;border-right:1px dashed #ffffff88}
+.cap{position:absolute;left:0;right:0;bottom:15px;padding:0 12px;text-align:center;font:600 18px var(--song);letter-spacing:.06em;color:#3c554b;margin:0;line-height:1.4}
+.seal{position:absolute;right:-16px;bottom:30px;width:92px;height:92px;border-radius:50%;border:2.5px solid #ac321e;color:#ac321e;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 17px/1.22 var(--song);letter-spacing:.02em;transform:rotate(9deg);box-shadow:inset 0 0 0 2px #f6f1e4,inset 0 0 0 3px #ac321e66;background:#f6f1e4f0}
+.seal b{font:700 24px/1.1 Georgia,serif}
+.sheet{position:relative;background:#fffef9;border:1px solid #ddd3ba;border-radius:16px;padding:34px 38px 32px;box-shadow:0 26px 46px -32px #3b2f1477}
+.sheet:before{content:'';position:absolute;left:38px;right:38px;top:0;height:3px;border-radius:0 0 3px 3px;background:repeating-linear-gradient(90deg,#104e42 0 14px,transparent 14px 22px);opacity:.55}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;letter-spacing:.1em;color:#2b6a58}
+.kicker b{color:#9c6f24;font:600 13px Georgia,serif;letter-spacing:.04em}
+.sheet h2{font:700 clamp(28px,2.8vw,42px)/1.36 var(--song);letter-spacing:.02em;color:#0f3b31;margin:12px 0 14px;text-wrap:balance}
+.lead{font-size:16px;line-height:1.95;color:#3f5b51;margin:0 0 8px}
+.gain{display:flex;gap:16px;margin:24px 0 28px;padding-top:22px;border-top:1px dashed #d6cbb0}
+.gain>b{font:italic 600 26px/1.1 Georgia,serif;color:var(--gold);flex:none}
+.gain strong{display:block;font-size:13.5px;letter-spacing:.12em;color:var(--pine);margin-bottom:4px}
+.gain p{font-size:15px;line-height:1.9;color:#536e64;margin:0}
+.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.actions .pill{margin:0}
+.next{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;font:inherit;flex-wrap:wrap}
+.next small{font-size:12.5px;letter-spacing:.06em;color:#8f866b;line-height:1.4}
+.next span{font-size:14px;font-weight:600;color:var(--pine);letter-spacing:.02em}
+.next:hover span{text-decoration:underline}
+/* 通用件 */
+.pill{margin:10px 18px 0 0;padding:13px 16px 13px 24px;border-radius:40px;font-size:15px;font-weight:600;letter-spacing:.03em;color:#fffef9;background:var(--pine);display:inline-flex;align-items:center;gap:10px;box-shadow:0 12px 26px -10px #104e4270;transition:.2s}
+.pill:hover{background:#176c58;transform:translateY(-2px)}
+.pill svg{width:18px;height:18px}
+.choices{display:flex;align-items:center;gap:9px;justify-content:start;flex-wrap:wrap;margin:16px 0 28px}
+.choices button{padding:10px 17px;font-size:15px;border:1px solid var(--line);border-radius:32px;color:#3d5a4f;background:#fffef9b0;cursor:pointer}
+.choices [aria-pressed=true]{color:#fffef9;background:var(--pine);font-weight:500;border-color:var(--pine)}
+.foot,.mapArea{margin-top:40px;border-top:1px dashed #cfc4a6;padding-top:26px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:30px;font-size:14px;color:#6f6a54}
+.foot a{color:var(--pine);font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .mapArea :deep(.split){align-items:center}
 .mapArea :deep(.map){border-radius:16px}
 .mapArea :deep(.map button){border-radius:28px;padding:10px 14px;white-space:nowrap}
 .mapArea :deep(h2){font:700 28px var(--song);margin:18px 0}
 .mapArea :deep(p){line-height:1.9;color:#435c52;margin-bottom:20px}
 .mapArea :deep(.split>div:last-child button){padding:10px 16px;border-radius:30px;border:1px solid var(--line)}
-.foot span{font-size:14px;color:#4b6b60}
-.choices{gap:9px;justify-content:start;flex-wrap:wrap;margin:20px 0 32px}
-.choices button{padding:10px 17px;font-size:15px;border:1px solid var(--line)}
-.tools label{display:flex;align-items:center;gap:10px;width:min(440px,70%);padding:0 16px;border:1px solid #abc5b9;border-radius:32px;background:white}
-.tools input{border:0;width:100%;min-width:0;padding:13px 0;font-size:15px}
+/* 推文列表 */
+.tools{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:6px}
+.tools label{display:flex;align-items:center;gap:10px;width:min(440px,70%);padding:0 16px;border:1px solid #c9bc9c;border-radius:32px;background:#fffef9}
+.tools input{border:0;width:100%;min-width:0;padding:13px 0;font-size:15px;background:none;outline:none;color:inherit}
+.tools>button{padding:10px 16px;border:1px solid var(--line);border-radius:24px;background:#fffef9b0;cursor:pointer;font-size:14px;color:#3d5a4f}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-bottom:48px}
 .grid a{display:block}
-.grid img{aspect-ratio:1.6;object-fit:cover;border-radius:14px;margin-bottom:16px}
+.grid img{aspect-ratio:1.6;object-fit:cover;border-radius:14px;margin-bottom:16px;width:100%}
 .grid p{font-size:15px}
 .grid h3{margin-top:8px}
+/* 文章 */
 article{max-width:780px;padding:0}
-article .back{margin-bottom:12px}
+article .back{display:inline-block;margin-bottom:12px}
 .abstract{background:#e7f1e9;padding:18px 24px;margin:24px 0}
 .prose{margin:34px 0}
 .prose p{line-height:2.1;color:#263f36;margin:16px 0}
@@ -161,25 +233,42 @@ article .back{margin-bottom:12px}
 .prose h3+h3{margin-top:4px}
 .paging{display:grid;grid-template-columns:1fr 1fr;gap:22px;border-block:1px solid var(--line);margin:44px 0;padding:24px 0}
 .paging a{display:block;margin:0;line-height:1.65}
-.recommend{padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
-@media(max-width:1000px){.spread,.grid{grid-template-columns:1fr 1fr;gap:24px}.spread img{aspect-ratio:1}}
+.recommend{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
+.recommend svg{width:18px}
+@media(max-width:1000px){
+ .spread,.grid{grid-template-columns:1fr 1fr;gap:24px}
+ .spread img{aspect-ratio:1}
+ .jspread{grid-template-columns:1fr;gap:42px}
+ .jspread .photoBox img{aspect-ratio:1.6}
+}
 @media(max-width:760px){
  header .width{height:76px;font-size:14px}header b{font-size:20px}
- .mast,.foot{flex-direction:column;align-items:start}
- nav{width:100%}nav a{flex:1;padding:11px 0;font-size:14px}
- .spread,.grid{grid-template-columns:1fr}.spread img{aspect-ratio:1.45}
- .rail{gap:6px;margin-bottom:16px}.dates button{flex-basis:96px;font-size:14px}
+ .mast{flex-direction:column;align-items:flex-start;gap:16px;padding:26px 0 18px}
+ nav{width:100%}nav a{flex:1;text-align:center;padding:11px 0;font-size:14px}
+ .tk-head span{display:none}
+ .tickets{gap:9px;padding:10px 2px 18px}
+ .ticket{width:116px;padding:10px 8px 10px 19px}
+ .ticket b{font-size:23px}
  .choices button{padding:9px 12px;font-size:14px}
- .tools{gap:6px;font-size:14px}.tools input{font-size:13px}
+ .spread,.grid{grid-template-columns:1fr}
+ .jspread{gap:40px;padding:18px 0 30px}
+ .postcard{padding:10px 10px 48px;transform:rotate(-1.2deg);margin:0 6px}
+ .jspread .photoBox img{aspect-ratio:1.35}
+ .cap{font-size:16px;bottom:12px}
+ .seal{width:78px;height:78px;font-size:15px;right:-4px;bottom:20px}
+ .seal b{font-size:21px}
+ .sheet{padding:26px 20px 24px}
+ .sheet:before{left:20px;right:20px}
+ .gain{gap:12px;margin:20px 0 22px}
+ .actions{gap:16px}
+ .tools{gap:6px;font-size:14px}.tools label{width:100%}.tools input{font-size:13px}
  .mapArea :deep(.split){grid-template-columns:1fr}
- h2{font-size:27px}.foot{margin-top:32px}
+ h2{font-size:27px}.foot{flex-direction:column;align-items:start;gap:10px;margin-top:28px}
 }
-@media(prefers-reduced-motion:no-preference){.spread .photoBox{animation:focusIn .48s ease-out}@keyframes focusIn{from{opacity:.5;transform:translateY(6px)}}}
-@media(prefers-reduced-motion:reduce){.dates{scroll-behavior:auto}}
+@media(prefers-reduced-motion:no-preference){.jspread .postcard{animation:focusIn .48s ease-out}.jspread .sheet{animation:focusIn .48s ease-out}@keyframes focusIn{from{opacity:.5;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:reduce){.tickets{scroll-behavior:auto}}
 </style>
 <style>
 body:has(.chron) .openNav{top:18px;right:5%;mix-blend-mode:normal;color:#103e34;background:#fafffbeb;border-radius:30px;box-shadow:0 4px 18px #092e2520;padding:11px 17px;gap:8px}
 body:has(.chron) .openNav svg{width:20px;height:20px}
 </style>
-
-

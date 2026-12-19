@@ -11,13 +11,13 @@ export const library=posts.map((p,i)=>{
  return {...p,...text,i,cover:picture(covers[i]),labels:labels[i]}
 })
 export const dates=[
- {day:'6 月 15 日',items:[1],place:'专家座谈会'},
- {day:'7 月 5 日',items:[2],place:'瞿光玉工作室'},
- {day:'7 月 6 日',items:[3],place:posts[3].place},
- {day:'7 月 9 日',items:[4],place:'团队专项培训会'},
- {day:'7 月 12 日',items:[6],place:posts[6].place},
- {day:'7 月 13 日',items:[7,8,6],place:'十堰市档案馆、问卷整理教室及城区商圈'},
- {day:'7 月 15 日',items:[9],place:posts[9].place}
+ {day:'6 月 15 日',items:[1],place:'专家座谈会',short:'专家座谈会'},
+ {day:'7 月 5 日',items:[2],place:'瞿光玉工作室',short:'瞿光玉工作室'},
+ {day:'7 月 6 日',items:[3],place:posts[3].place,short:'绿松石产业学院'},
+ {day:'7 月 9 日',items:[4],place:'团队专项培训会',short:'专项培训会'},
+ {day:'7 月 12 日',items:[6],place:posts[6].place,short:'校园与城区商圈'},
+ {day:'7 月 13 日',items:[7,8,6],place:'十堰市档案馆、问卷整理教室及城区商圈',short:'档案馆 · 问卷整理'},
+ {day:'7 月 15 日',items:[9],place:posts[9].place,short:'麻家渡 · 博物馆'}
 ]
 export const stories=[
  {name:'瞿光玉',role:'绿松石雕刻技艺传承人',title:'在工作台前，看一刀如何落下',photo:'2-1',post:2,
