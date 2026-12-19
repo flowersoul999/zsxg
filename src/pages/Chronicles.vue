@@ -85,7 +85,6 @@ function link(i:number){return {path:'/chronicles',query:{read:library[i].id}}}
 watch(()=>route.fullPath,()=>{
  if(route.path==='/chronicles')document.title=(selected.value?.title||'琢石纪事')+' · 琢石寻光'
 },{immediate:true,flush:'post'})
-const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.includes('演示')&&!n.includes('实地调研｜7月15日')&&!n.includes('.gitkeep'))
 </script>
 <template>
 <div class="chron">
@@ -149,7 +148,6 @@ const extra=Object.keys(import.meta.glob('../../资料/纪事/*')).some(n=>!n.in
 <p v-if="!filtered.length">没有匹配的推文。<button @click="category='全部';query=''">清空筛选</button></p>
 <div class="grid"><RouterLink v-for="p in filtered" :key="p.id" :to="link(p.i)">
 <img :src="p.cover" :alt="p.place" loading="lazy"><small>{{p.date}}　·　主编 {{p.editor}}</small><h3>{{p.title}}</h3><p>{{p.summary}}</p></RouterLink></div>
-<section v-if="extra"><h3>团队原创与补充资料</h3><Archive folder="纪事"/></section>
 </section>
 <section id="voices" class="sec">
 <div class="sec-head"><span>03</span><b>人物访谈</b><i></i><small>走访与座谈纪要</small></div>
@@ -179,12 +177,12 @@ header a:hover{color:#ffe4ac}
 .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:var(--gold)}
 h1{font:normal clamp(46px,5.4vw,78px)/1.18 var(--song);letter-spacing:.07em;color:#143f35;margin:8px 0 8px}
 .lede{font-size:15px;line-height:1.7;color:#655f4a;margin:0}
-.tabbar{position:sticky;top:12px;z-index:30;display:flex;width:max-content;max-width:100%;margin:0 0 4px auto;padding:5px;border-radius:40px;background:#ece5d1eb;box-shadow:0 10px 26px -20px #3b2f14cc,0 0 0 1px #d8cfb680;backdrop-filter:blur(10px)}
+.tabbar{display:flex;width:max-content;max-width:100%;margin:0 0 4px auto;padding:5px;border-radius:40px;background:#ece5d1eb;box-shadow:0 10px 26px -20px #3b2f14cc,0 0 0 1px #d8cfb680;backdrop-filter:blur(10px)}
 .tabbar button{display:flex;align-items:center;justify-content:center;padding:12px 25px;border:0;border-radius:32px;background:none;font:inherit;font-size:15.5px;line-height:1.4;color:#5f5a45;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .tabbar button:hover{color:#143f35}
 .tabbar button.active{background:var(--pine);color:#fffef9;font-weight:600}
 /* 三段式内容分区 */
-.sec{position:relative;margin-top:34px;padding-top:30px;border-top:1px dashed #cfc4a6;scroll-margin-top:82px}
+.sec{position:relative;margin-top:34px;padding-top:30px;border-top:1px dashed #cfc4a6;scroll-margin-top:24px}
 .sec:first-of-type{margin-top:16px;padding-top:0;border-top:0}
 .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .sec-head span{font:italic 600 15px Georgia,serif;color:var(--gold);letter-spacing:.04em}
@@ -295,9 +293,9 @@ article .back{display:inline-block;margin-bottom:12px}
 @media(max-width:760px){
  header .width{height:76px;font-size:14px}header b{font-size:20px}
  .mast{padding:26px 0 16px}
- .tabbar{width:100%;top:8px}
+ .tabbar{width:100%}
  .tabbar button{flex:1;padding:11px 4px;font-size:14px}
- .sec{margin-top:28px;padding-top:24px;scroll-margin-top:68px}
+ .sec{margin-top:28px;padding-top:24px;scroll-margin-top:14px}
  .sec-head{gap:9px;margin-bottom:10px}
  .sec-head small{display:none}
  .tk-head span{display:none}
