@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import {ref,computed,watch} from 'vue'
 import {ChevronLeft,ChevronRight,Expand,X,ArrowUpRight} from 'lucide-vue-next'
-import {shots,pad} from './album'
+import {shots,kinds,pad} from './album'
 import {read} from './homeData'
-const idx=ref(0),box=ref<HTMLDialogElement>(),film=ref<HTMLOListElement>()
-const shot=computed(()=>shots[idx.value])
+const idx=ref(0),box=ref<HTMLDialogElement>(),film=ref<HTMLOListElement>(),kind=ref('全部')
+const list=computed(()=>kind.value==='全部'?shots:shots.filter(s=>s.kind===kind.value))
+const shot=computed(()=>list.value[Math.min(idx.value,list.value.length-1)]||shots[0])
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+function pickKind(k:string){
+ kind.value=k
+ idx.value=0
+}
 function go(i:number){
- const n=shots.length
+ const n=list.value.length
  idx.value=((i%n)+n)%n
 }
 function step(n:number){go(idx.value+n)}
@@ -26,8 +31,8 @@ function keep(){
 watch(idx,()=>{
  keep()
  if(calm())return
- const n=shots.length
- for(const k of [1,-1]){const im=new Image();im.src=shots[(idx.value+k+n)%n].src}
+ const n=list.value.length
+ for(const k of [1,-1]){const im=new Image();im.src=list.value[(idx.value+k+n)%n].src}
 })
 let sx=0
 function down(e:TouchEvent){sx=e.touches[0].clientX}
@@ -46,6 +51,9 @@ function up(e:TouchEvent){
 </div>
 <div class="tally"><b>{{shots.length}}</b><span>帧影像<br>2026 · 夏</span></div>
 </header>
+<nav class="kinds" aria-label="相册分类">
+<button v-for="k in kinds" :key="k" type="button" :aria-pressed="kind===k" @click="pickKind(k)">{{k}}<i>{{k==='全部'?shots.length:shots.filter(s=>s.kind===k).length}}</i></button>
+</nav>
 
 <div class="stage">
 <figure class="mount">
@@ -61,7 +69,7 @@ function up(e:TouchEvent){
 <div class="say" :key="idx" aria-live="polite">
 <div class="serial"><b>{{pad(shot.no)}}</b><span>/ {{pad(shots.length)}}</span></div>
 <h3>{{shot.title}}</h3>
-<p v-if="shot.place||shot.when" class="where"><template v-if="shot.place">{{shot.place}}</template><i v-if="shot.place&&shot.when">·</i><template v-if="shot.when">{{shot.when}}</template></p>
+<p v-if="shot.place||shot.when||shot.kind" class="where"><span class="kind">{{shot.kind}}</span><template v-if="shot.place">{{shot.place}}</template><i v-if="shot.place&&shot.when">·</i><template v-if="shot.when">{{shot.when}}</template></p>
 <p v-if="shot.caption" class="caption">{{shot.caption}}</p>
 <div class="act">
 <RouterLink v-if="shot.post!==undefined" class="more" :to="read(shot.post)">阅读相关纪实 <ArrowUpRight :size="16"/></RouterLink>
@@ -74,7 +82,7 @@ function up(e:TouchEvent){
 </div>
 
 <ol class="film" ref="film" aria-label="相册目录">
-<li v-for="(s,i) in shots" :key="s.src">
+<li v-for="(s,i) in list" :key="s.src">
 <button type="button" :aria-current="i===idx" :aria-label="pad(s.no)+'　'+s.title" :title="s.title" @click="go(i)">
 <img :src="s.src" alt="" loading="lazy" draggable="false">
 <b>{{pad(s.no)}}</b><span>{{s.title}}</span>
@@ -117,6 +125,13 @@ function up(e:TouchEvent){
 .tally b{font:normal clamp(46px,4.4vw,64px)/1 Georgia,serif;color:#0b6a58}
 .tally span{font-size:13px;line-height:1.7;color:#5d7a70;letter-spacing:.06em}
 .stage{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(280px,1fr);gap:clamp(24px,3.4vw,52px);align-items:start;margin-top:clamp(24px,2.8vw,38px)}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(18px,2vw,26px)}
+.kinds button{gap:7px;padding:8px 15px;border:1px solid #104e4233;border-radius:30px;font-size:14px;color:#45655c;background:#fffef9b0}
+.kinds button i{font:normal 12px Georgia,serif;color:#8a9b93}
+.kinds button:hover{border-color:#104e42aa;color:#0f4d40}
+.kinds button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fffef9}
+.kinds button[aria-pressed=true] i{color:#cfe6d8}
+.where .kind{color:#8a6320;background:#f6ecd2;border-radius:20px;padding:3px 10px;font-size:12.5px;letter-spacing:.04em}
 .mount{position:relative;background:#fffdf6;padding:10px;border-radius:20px;border:1px solid #e8e3d2;box-shadow:0 34px 54px -34px #0c3a2d70,0 4px 12px -6px #0c3a2d26}
 .view{position:relative;display:block;width:100%;aspect-ratio:3/2;border-radius:12px;overflow:hidden;background:#0d332b;cursor:zoom-in;isolation:isolate}
 .view img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}

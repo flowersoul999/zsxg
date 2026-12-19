@@ -1,5 +1,9 @@
 export const sheets=['专家与指导团队','团队成员介绍 · 上','团队成员介绍 · 下'].map((title,i)=>({title,url:import.meta.env.BASE_URL+'people/'+i+'.jpg'}))
 export const filters=['全部','专家顾问','指导老师','团队统筹','调研访谈','宣传影像','综合保障']
+/** 未列入此名单的成员视为未获公开授权：仅展示小组与岗位，不展示姓名、照片与个人简介 */
+export const privateMembers:string[]=[]
+/** 成员个人感悟（可选，按姓名填写后显示在成员详情弹窗中） */
+export const insights:Record<string,string>={}
 const rows:[string,string,number[],string,number,number,number,number,number][]=[
  ['徐平','专家顾问、团队导师',[1],'竹山县绿松石行业协会副会长、《绿松石文化》杂志副主编。指导项目开发、资源对接和文旅宣传。',1,0,145,8,242],
  ['瞿光玉','专家顾问',[1],'湖北省工艺美术大师、绿松石雕刻技艺省级非物质文化遗产传承人。在工作室为队员示范雕刻与打磨。',2,0,704,5,244],
@@ -28,7 +32,5 @@ export const people=rows.map(([name,role,tags,bio,post,sheet,x,y,w])=>{
  const [width,height]=[[1669,954],[1280,2144],[1280,2087]][sheet]
  const h=sheet===0?w:Math.min(184,w*1.19)
  const portrait={backgroundImage:'url("'+sheets[sheet].url+'")',backgroundSize:width/w*100+'% '+height/h*100+'%',backgroundPosition:x/(width-w)*100+'% '+y/(height-h)*100+'%',aspectRatio:String(w/h)}
- return {name,role,tags,bio,post,sheet,portrait}
+ return {name,role,tags,bio,post,sheet,portrait,publicOk:!privateMembers.includes(name),insight:insights[name]}
 })
-
-

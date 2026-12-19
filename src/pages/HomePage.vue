@@ -3,7 +3,7 @@ import {computed,ref,onMounted,onUnmounted} from 'vue'
 import {ArrowDown,ArrowUpRight,ArrowLeft,ArrowRight,Scan,Play} from 'lucide-vue-next'
 import {channels,show} from '../media'
 import posts from '../posts.json'
-import {stops,picture,read,achievements,group,film,featured} from '../homeData'
+import {stops,picture,read,dayLink,achievements,group,film,featured} from '../homeData'
 import Ridge from '../Ridge.vue'
 import PhotoShow from '../PhotoShow.vue'
 const base=import.meta.env.BASE_URL
@@ -62,6 +62,7 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 <div class="title"><h1>琢石寻光<span>社会实践团</span></h1><p>探寻绿松石文化密码，赋能乡村特色产业发展</p><p class="meta">2026 暑期社会实践　·　湖北十堰　·　竹山县绿松石产业调研</p></div>
 <div class="explore">
 <button @click="jump('overview')">实践概况<ArrowDown :size="17"/></button>
+<a :href="base+'journal.html'">实践手账<ArrowUpRight :size="17"/></a>
 <RouterLink to="/chronicles">实践纪实<ArrowUpRight :size="17"/></RouterLink>
 <RouterLink to="/results">实践成果<ArrowUpRight :size="17"/></RouterLink>
 <button v-if="film" @click="jump('images')"><Play :size="16"/>观看宣传片</button>
@@ -96,7 +97,7 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 <div class="visit" aria-live="polite" :key="selected">
 <button class="full" @click="show('image',0,picture(point.photo),point.label)"><img :src="picture(point.photo)" :alt="point.label" loading="lazy"></button>
 <time>2026 年 {{entry.day}}</time><h3>{{point.label}}</h3>
-<p>{{point.desc||entry.summary}}</p><RouterLink :to="read(point.i)">查看详情 <ArrowUpRight/></RouterLink></div>
+<p>{{point.desc||entry.summary}}</p><RouterLink :to="dayLink(point.day,point.part)">查看详情 <ArrowUpRight/></RouterLink></div>
 </div><span class="credit">按活动顺序绘制，非地理坐标。7 月 15 日分组走访后在博物馆汇合。</span>
 </div></section>
 

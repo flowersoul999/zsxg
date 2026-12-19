@@ -11,11 +11,11 @@ import HomeNav from './HomeNav.vue'
 const route=useRoute()
 const drawer=ref<HTMLDialogElement>()
 const entries=[
- [['互动海报','team']],
- [['原石观察','culture'],['形成动画','culture?view=1'],['琢磨对照','culture?view=2'],['历史年表','culture?view=3'],['知识问答','culture?view=4']],
- [['实践足迹','chronicles'],['公众号文章','chronicles?view=posts']],
- [['问卷调研','results?view=survey']],
- [['影像相册','voice']]
+ [['互动海报','team'],['团队成员','team?view=roster']],
+ [['原石观察','culture'],['形成动画','culture?view=1'],['琢磨对照','culture?view=2'],['历史年表','culture?view=3'],['知识问答','culture?view=4'],['竹山松石','culture?view=5']],
+ [['实践足迹','chronicles'],['公众号文章','chronicles?view=posts'],['人物访谈','chronicles?view=voices']],
+ [['成果总览','results'],['调研成果','results?view=research'],['文件资料库','results?view=files'],['原创作品','results?view=works'],['社会贡献','results?view=contribution'],['总结成长','results?view=growth']],
+ [['宣传海报','voice'],['媒体报道','voice?view=press'],['传播数据','voice?view=stats'],['影像相册','voice?view=album'],['官方账号','voice?view=accounts']]
 ]
 const seg=computed(()=>route.path.split('/')[1]||'')
 const isCurrent=(target:string)=>route.fullPath==='/'+target

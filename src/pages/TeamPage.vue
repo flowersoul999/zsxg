@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {ref,computed,nextTick,onMounted,onUnmounted} from 'vue'
+import {ref,computed,nextTick,onMounted,onUnmounted,watch} from 'vue'
+import {useRoute} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Download,X,Plus,ChevronLeft,ChevronRight} from 'lucide-vue-next'
 import {people,filters,sheets} from '../people'
 import {picture,read} from '../homeData'
@@ -7,6 +8,12 @@ import {poster,show,channels,positions} from '../media'
 import posts from '../posts.json'
 import Archive from '../Archive.vue'
 const chapters=['团队介绍','宣传海报','选题背景','团队成员','出发之前']
+const route=useRoute()
+watch(()=>route.query.view,async v=>{
+ if(route.path!=='/team'||v!=='roster')return
+ await nextTick()
+ setTimeout(()=>jump(3),160)
+},{immediate:true})
 const questions=[
  ['为什么走进竹山？','在麻家渡，队员可以走进商铺听经营者讲家业传承，再到车间观察加工，最后到博物馆对照标本。同一种材料，在三处地方有三种讲法。','9-8',9],
  ['为什么选绿松石？','在瞿光玉老师的工作台上，一块原石、几件半成品和一件摆件摆在一起。哪一处纹理值得留下？看师傅怎样下刀，才能读懂成品背后的手艺。','2-1',2],
@@ -173,6 +180,7 @@ async function profile(i:number,lead=showingLeads.value){
 <section class="block spread" id="chapter1">
 <div class="poster"><button class="full" @click="show('poster')"><img :src="poster" alt="放大琢石寻光宣传海报"></button>
 <button v-for="(c,i) in channels" :key="c" :aria-label="'查看'+c+'二维码'" class="hot" :style="{left:positions[i]+'%'}" @click="show('qr',i)"/>
+<button class="spot who" type="button" aria-label="查看团队介绍" @click="jump(0)">队名 · 团队介绍 ↗</button>
 <RouterLink class="spot ore" to="/culture">灵石文化 ↗</RouterLink><RouterLink class="spot town" to="/chronicles">实践足迹 ↗</RouterLink></div>
 <div><small class="eyebrow"><b>01</b>宣传海报</small><h2>团队宣传海报</h2>
 <p>探寻绿松石文化密码，赋能乡村特色产业发展。</p>
@@ -201,23 +209,26 @@ async function profile(i:number,lead=showingLeads.value){
 <div class="filters"><button v-for="{title:t,id:i} in groups" :key="t" :aria-pressed="filter===i" @click="index=0;filter=i">{{t}}</button></div>
 <div class="roster">
 <button v-for="(m,i) in members" :key="m.name" @click="profile(i,false)">
-<span class="portrait" :style="m.portrait"></span>
-<span><b>{{m.name}}</b>{{m.role==='队员'?filters[m.tags[0]]:m.role}}</span><ArrowUpRight :size="17"/>
+<span v-if="m.publicOk" class="portrait" :style="m.portrait"></span>
+<span><b>{{m.publicOk?m.name:filters[m.tags[0]]+'成员'}}</b>{{m.role==='队员'?filters[m.tags[0]]:m.role}}</span><ArrowUpRight :size="17"/>
 </button></div>
 <div class="sources">成员介绍原图<button v-for="s in sheets" :key="s.title" @click="show('image',0,s.url,s.title)">{{s.title}} ↗</button></div>
 </section>
 <dialog ref="modal" aria-label="成员介绍" @click.self="modal?.close()" @keydown.left="profile(index-1)" @keydown.right="profile(index+1)">
 <div v-if="person" class="bio">
 <button class="close" aria-label="关闭简介" @click="modal?.close()"><X/></button>
-<div aria-live="polite"><span class="portrait" :style="person.portrait"></span><h2>{{person.name}}</h2>{{person.role}}<p>{{person.bio}}</p>
+<div aria-live="polite"><span v-if="person.publicOk" class="portrait" :style="person.portrait"></span><h2>{{person.publicOk?person.name:filters[person.tags[0]]+'成员'}}</h2>{{person.role}}
+<p v-if="person.publicOk">{{person.bio}}</p>
+<p v-else>该成员未授权公开姓名、照片与个人简介，仅展示岗位与小组贡献。</p>
+<div v-if="person.insight" class="insight"><b>成员感悟</b><p>{{person.insight}}</p></div>
 <RouterLink class="scene" :to="read(person.post)"><img :src="picture(photos[person.post])" alt=""><span>相关活动　{{posts[person.post].place}} ↗</span></RouterLink></div>
 <div class="switch"><button aria-label="上一位" @click="profile(index-1)"><ChevronLeft/></button>{{index+1}} / {{currentList.length}}<button aria-label="下一位" @click="profile(index+1)"><ChevronRight/></button></div>
 </div></dialog>
 <div class="end"><section class="block" id="chapter4">
 <small class="eyebrow"><b>04</b>筹备历程</small>
 <h2>出发之前</h2>
-<div class="steps"><RouterLink v-for="i in [0,1,2,3,4]" :key="i" :to="read(i)">
-<time>{{posts[i].day||'项目启动'}}</time><strong>{{['组建实践团','讨论选题','走进工作室','学习分级与雕刻','明确调研分工'][i]}}</strong>
+<div class="steps"><RouterLink v-for="i in [0,1,2,3,4,5]" :key="i" :to="read(i)">
+<time>{{posts[i].day||'项目启动'}}</time><strong>{{['组建实践团 · 选题讨论','专家座谈 · 方案制定','走进工作室 · 非遗研学','产业学院 · 学习分级与雕刻','专项培训 · 问卷设计与分组','筹备回顾 · 出征竹山'][i]}}</strong>
 <span>{{posts[i].summary}}</span><ArrowUpRight/></RouterLink></div>
 <RouterLink class="pill" to="/chronicles">继续阅读琢石纪事 <ArrowRight/></RouterLink>
 </section></div>
@@ -303,6 +314,10 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .full{display:block;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 26px 50px -24px #0c3a2d55;cursor:zoom-in}
 .poster .full img{display:block;width:100%;height:auto}
 .spot{border-radius:30px;color:white;background:#083d32db;box-shadow:0 0 0 4px #ffffff50}
+.poster .who{left:31%;top:33%;font-size:13px;padding:7px 11px}
+.insight{text-align:left;margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--mist);font-size:14px;line-height:1.8;color:#3f5b51}
+.insight b{display:block;font-size:12.5px;letter-spacing:.08em;color:#2b6a58;margin-bottom:4px}
+.insight p{margin:0}
 .tools{margin:24px 0;gap:14px}
 .tools a{border:1px solid #104e4240;border-radius:40px;padding:11px 18px;font-size:15px;color:var(--green)}
 .tools a:hover{border-color:var(--green);background:var(--mist)}

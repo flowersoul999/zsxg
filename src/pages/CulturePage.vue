@@ -2,11 +2,21 @@
 import {computed,ref,onMounted,onUnmounted,nextTick,defineAsyncComponent,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,ArrowDown,Rotate3D,MoveHorizontal,RotateCcw} from 'lucide-vue-next'
+import {show} from '../media'
+import {library} from '../chronicles'
 
 const StoneModel=defineAsyncComponent(()=>import('../components/StoneModel.vue'))
 const route=useRoute(),router=useRouter()
+const oreUrl=import.meta.env.BASE_URL+'ore.webp'
 
-const tabs=['原石观察','形成动画','琢磨对照','历史年表','知识问答']
+const tabs=['原石观察','形成动画','琢磨对照','历史年表','知识问答','竹山松石']
+const caseList: {tag:string,title:string,place:string,date:string,post:number,voice?:number,text:string}[]=[
+ {tag:'终端市场',title:'麻家渡商铺',place:'麻家渡',date:'7 月 15 日',post:9,voice:2,text:'一组队员走进麻家渡商铺，与经营者聊家族店铺的传承，也询问海内外顾客在款式和用途上的不同需求。'},
+ {tag:'生产加工',title:'华周壹兰车间',place:'华周壹兰',date:'7 月 15 日',post:9,text:'另一组队员走进华周壹兰车间，观察原石打磨、镂空与抛光工序，了解企业打造品牌和转型时遇到的困难。'},
+ {tag:'文化源头',title:'桃花源绿松石博物馆',place:'竹山桃花源',date:'7 月 15 日',post:9,text:'两路队员在博物馆汇合，对照矿料标本理解门店与车间提到的行业术语，从馆藏雕刻作品辨认工序，并了解上庸历史与地方传说。'},
+ {tag:'人才培养',title:'绿松石产业学院',place:'湖北工业职业技术学院',date:'7 月 6 日',post:3,text:'团队骨干参加绿松石产业复合型人才培训班，学习原石分级标准与手工雕刻技法，思考数字技术如何帮助传统工艺的学习与展示。'},
+ {tag:'非遗传承',title:'瞿光玉工作室',place:'竹山',date:'7 月 5 日',post:2,voice:0,text:'在省级非遗传承人瞿光玉的工作台前，队员看握刀、打磨与修形，也聊手艺传承的难处与年轻人喜欢的文创样式。'},
+]
 const page=computed(()=>{
  const n=Number(route.query.view)
  return Number.isInteger(n)&&n>=0&&n<tabs.length?n:0
@@ -121,8 +131,8 @@ onUnmounted(()=>{
    <span class="eyebrow">文化专题 · 绿松石</span>
    <h1>灵石文化</h1>
    <p class="sub">从矿物的形成，到镶嵌的技艺</p>
-   <p class="lead">一块绿松石，要先在岩层的裂隙里慢慢沉淀，才被工匠顺着纹理辨认、取料、磨圆与镶嵌。沿着五个展项，我们从一块原石出发，看它如何成为指尖上的一抹颜色。</p>
-   <span class="facts"><b>5</b> 个互动展项　·　<b>3</b> 道知识问答</span>
+   <p class="lead">一块绿松石，要先在岩层的裂隙里慢慢沉淀，才被工匠顺着纹理辨认、取料、磨圆与镶嵌。沿着六个展项，我们从一块原石出发，看它如何成为指尖上的一抹颜色。</p>
+   <span class="facts"><b>6</b> 个互动展项　·　<b>3</b> 道知识问答</span>
   </div>
   <div class="scene">
    <i class="under" aria-hidden="true"/>
@@ -172,6 +182,16 @@ onUnmounted(()=>{
     <div><dt><i class="dot rust"/>铁线</dt><dd>围岩留下的深色纹路，交织成网的部分。</dd></div>
     <div><dt><i class="dot rim"/>围岩</dt><dd>包裹在矿体外侧的深色岩石。</dd></div>
    </dl>
+   <div class="facets" aria-label="松石图鉴的三个观察维度">
+    <div><b>颜色</b><span>草绿、蓝绿到天蓝</span></div>
+    <div><b>纹理</b><span>铁线成网，或细腻素料</span></div>
+    <div><b>形态</b><span>块状、结核状原矿</span></div>
+   </div>
+   <div class="origin">
+    <p><b>常见产地</b>湖北竹山是绿松石的重要产地之一。团队走访了麻家渡商铺、华周壹兰车间与桃花源绿松石博物馆。</p>
+    <p><b>常见用途</b>弧面戒面、圆珠、镶嵌首饰与雕刻摆件；团队也在筹备绿松石与大漆结合的文创设计。</p>
+   </div>
+   <button class="plateNote" type="button" @click="show('image',0,oreUrl,'绿松石原矿图版（示意）')">图注 · 绿松石原矿（示意，非现场采集标本）<span>点击放大 ↗</span></button>
    <div class="cta">
     <button class="pill" @click="go(1)">沿裂隙往下看 <ArrowDown :size="18"/></button>
     <a class="ref" href="https://www.gia.edu/turquoise-description" target="_blank" rel="noopener">参考 · GIA 绿松石介绍 <ArrowUpRight :size="15"/></a>
@@ -302,9 +322,11 @@ onUnmounted(()=>{
     <span class="ghost" aria-hidden="true">0{{era+1}}</span>
     <span class="period">{{dates[era][0]}}</span>
     <h3>{{dates[era][1]}}</h3>
+    <span class="eraKind">可核实史料</span>
     <p>{{dates[era][2]}}</p>
     <a class="ref" href="https://www.gia.edu/turquoise-history-lore" target="_blank" rel="noopener">参考 · GIA 绿松石历史 <ArrowUpRight :size="15"/></a>
    </article>
+   <p class="eraNote">民间传说与可核实史料分开呈现：竹山“女娲补天”等传说见于<RouterLink to="/chronicles?view=posts&amp;read=CXI2Yaz4rOXKN7GB06yoGg">档案馆文化课堂纪实</RouterLink>，不作为史料引用。</p>
   </div>
  </div>
 </section>
@@ -346,6 +368,38 @@ onUnmounted(()=>{
   <p class="qnote">参考 · <a href="https://www.gia.edu/turquoise-description" target="_blank" rel="noopener">GIA 绿松石介绍 <ArrowUpRight :size="13"/></a></p>
  </div>
 </section>
+
+<!-- 06 竹山松石 -->
+<section v-if="page===5" class="chapter tint zsCase" aria-label="竹山松石">
+ <div class="inner">
+  <div class="head">
+   <div>
+    <span class="eyebrow"><b>06</b>竹山松石</span>
+    <h2>一块石头串起的产业链</h2>
+   </div>
+   <p>从终端商铺到加工车间，再到博物馆与工作台，团队沿着“市场—生产—文化—传承”走访，把现场听到的说法放回实物与文脉里核对。选择下方案例，可继续阅读当天的纪事或相关访谈。</p>
+  </div>
+  <div class="caseGrid">
+   <article v-for="c in caseList" :key="c.title" class="caseCard">
+    <span class="caseTag">{{c.tag}}</span>
+    <h3>{{c.title}}</h3>
+    <small>{{c.date}}　·　{{c.place}}</small>
+    <p>{{c.text}}</p>
+    <div class="caseLinks">
+     <RouterLink :to="{path:'/chronicles',query:{view:'posts',read:library[c.post].id}}">阅读纪事 <ArrowUpRight :size="15"/></RouterLink>
+     <RouterLink v-if="c.voice!==undefined" :to="{path:'/chronicles',query:{view:'voices',voice:String(c.voice)}}">相关访谈 <ArrowUpRight :size="15"/></RouterLink>
+    </div>
+   </article>
+  </div>
+  <div class="zsFoot">
+   <p>走访与问卷的研究设计、样本口径和局限说明已整理在成果页；访谈的整理方式与授权范围见人物访谈栏目。</p>
+   <div class="cta">
+    <RouterLink class="pill" to="/results?view=research">查看调研设计与口径 <ArrowUpRight :size="17"/></RouterLink>
+    <RouterLink class="ref" to="/chronicles?view=voices">读人物访谈 <ArrowUpRight :size="15"/></RouterLink>
+   </div>
+  </div>
+ </div>
+</section>
 </div>
 
 <section class="endBand">
@@ -353,7 +407,7 @@ onUnmounted(()=>{
   <div>
    <span class="eyebrow">下一站</span>
    <h2>把看见的灵石，写进纪事里</h2>
-   <p>五个展项只是一次入门的观察。回到实践路上，还有更多关于竹山、绿松石与手艺人的记录。</p>
+   <p>六个展项只是一次入门的观察。回到实践路上，还有更多关于竹山、绿松石与手艺人的记录。</p>
   </div>
   <RouterLink class="pill light" to="/chronicles">继续浏览　琢石纪事 <ArrowRight :size="18"/></RouterLink>
  </div>
@@ -634,6 +688,42 @@ onUnmounted(()=>{
 @media(max-width:380px){
  .top{gap:10px}
  .top .brand{font-size:18px;padding-left:10px}
+}
+.facets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.facets div{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:#fffef9cc}
+.facets b{display:block;font-size:13px;letter-spacing:.08em;color:#2b6a58;margin-bottom:2px}
+.facets span{font-size:13px;line-height:1.6;color:#5a766d}
+.origin{margin:14px 0 0;display:grid;gap:6px}
+.origin p{margin:0;font-size:13.5px;line-height:1.8;color:var(--muted)}
+.origin b{color:#2b6a58;margin-right:8px;font-weight:600}
+.plateNote{display:inline-flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:#5a766d;border-bottom:1px dashed #104e4255;padding-bottom:3px;text-align:left}
+.plateNote span{color:#0f6b58;font-weight:600}
+.plateNote:hover{color:#0f4d40}
+.eraKind{display:inline-flex;align-items:center;font-size:12px;letter-spacing:.08em;color:#155b47;background:#e3f1e6;border-radius:20px;padding:4px 11px}
+.eraNote{font-size:13px;line-height:1.8;color:#5f746c;margin-top:16px}
+.eraNote a{color:var(--pine);border-bottom:1px solid #104e4266}
+.zsCase .head{display:grid;grid-template-columns:1.05fr .95fr;gap:4vw;align-items:end}
+.zsCase .head h2{font:700 clamp(29px,2.9vw,50px)/1.35 var(--song);letter-spacing:.02em;color:#0f3b31;margin:10px 0 0}
+.zsCase .head p{margin:0;font-size:15.5px;line-height:2;color:var(--muted);max-width:36em}
+.caseGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.caseCard{background:#fffef9;border:1px solid var(--rule);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;box-shadow:0 24px 46px -36px #0c3a2d66}
+.caseTag{align-self:flex-start;font-size:12px;letter-spacing:.1em;color:#7a4b1d;background:#f3e4c4;border-radius:20px;padding:4px 11px}
+.caseCard h3{font:700 22px/1.4 var(--song);color:#0f3b31;margin:4px 0 0}
+.caseCard small{font-size:12.5px;color:#6d8179}
+.caseCard p{font-size:14px;line-height:1.85;color:#486058;margin:6px 0 8px;flex:1}
+.caseLinks{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:10px;border-top:1px dashed #d6cbb0}
+.caseLinks a{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--pine);font-weight:600}
+.caseLinks a:hover{text-decoration:underline}
+.zsFoot{margin-top:28px;padding-top:22px;border-top:1px dashed #cfc4a6;display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.zsFoot p{margin:0;font-size:14px;line-height:1.8;color:#5f746c;max-width:42em}
+.zsFoot .cta{margin:0}
+@media(max-width:900px){
+ .caseGrid{grid-template-columns:1fr 1fr}
+ .zsCase .head{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:620px){
+ .caseGrid{grid-template-columns:1fr}
+ .facets{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){
  .culture *{animation:none!important;transition:none!important}

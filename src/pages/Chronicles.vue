@@ -2,7 +2,7 @@
 import {computed,nextTick,ref,watch,onMounted,onUnmounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Search} from 'lucide-vue-next'
-import {library,dates,stories} from '../chronicles'
+import {library,dates,stories,outcomeFor} from '../chronicles'
 import {picture} from '../homeData'
 import {show} from '../media'
 import Archive from '../Archive.vue'
@@ -12,9 +12,12 @@ const tabs=[['stops','实践历程'],['posts','实践推文'],['voices','人物�
 const active=ref('stops')
 const mast={eyebrow:'行程票根　·　推文档案　·　人物访谈',lede:`七站行程、${library.length} 篇推文与 ${stories.length} 段人物访谈按顺序排在下面——往下滑，把这一路的实践从头看到尾。`}
 const selected=computed(()=>library.find(p=>p.id===route.query.read))
-const day=ref(route.query.stop!==undefined?6:0),part=ref(0),voice=ref(0)
+const outcome=computed(()=>selected.value?outcomeFor(selected.value.id):undefined)
+const day=computed(()=>{const n=Number(route.query.stop);return route.query.stop!==undefined&&Number.isInteger(n)&&n>=0&&n<dates.length?n:0})
 const event=computed(()=>dates[day.value])
+const part=computed(()=>{const n=Number(route.query.part);return Number.isInteger(n)&&n>=0&&n<event.value.items.length?n:0})
 const post=computed(()=>library[event.value.items[part.value]])
+const voice=computed(()=>{const n=Number(route.query.voice);return Number.isInteger(n)&&n>=0&&n<stories.length?n:0})
 const story=computed(()=>stories[voice.value])
 const strip=ref<HTMLElement>()
 const pad=(n:number)=>String(n).padStart(2,'0')
@@ -48,9 +51,15 @@ watch(()=>[route.query.view,route.query.read],async()=>{
  const t=targetView()
  if(t){await nextTick();requestAnimationFrame(()=>jump(t,false))}
 })
-function choose(n:number){
- day.value=n;part.value=0
+function replaceQuery(patch:Record<string,string|undefined>){
+ const q:Record<string,string>={}
+ for(const [k,v] of Object.entries(route.query))if(typeof v==='string'&&v)q[k]=v
+ for(const [k,v] of Object.entries(patch)){if(v===undefined||v==='')delete q[k];else q[k]=v}
+ router.replace({path:'/chronicles',query:q})
 }
+function choose(n:number){replaceQuery({stop:String(n),part:undefined})}
+function pickPart(k:number){replaceQuery({stop:String(day.value),part:k?String(k):undefined})}
+function pickVoice(i:number){replaceQuery({view:'voices',voice:i?String(i):undefined})}
 function centerDate(){
  const bar=strip.value,el=bar?.children[day.value] as HTMLElement
  if(bar&&el)bar.scrollLeft=el.offsetLeft-(bar.clientWidth-el.clientWidth)/2
@@ -67,21 +76,53 @@ onUnmounted(()=>{
  window.removeEventListener('resize',centerDate)
  window.removeEventListener('scroll',spy)
 })
-const category=ref('全部'),query=ref(''),latest=ref(true)
 const categories=['全部','出征纪实','实地调研','人物采访','志愿服务','文化宣传','实践总结']
+const category=computed({get:()=>{const c=String(route.query.cat||'');return categories.includes(c)?c:'全部'},set:v=>replaceQuery({cat:v==='全部'?undefined:v})})
+const query=computed({get:()=>String(route.query.q||''),set:v=>replaceQuery({q:v||undefined})})
+const latest=computed({get:()=>route.query.sort!=='oldest',set:v=>replaceQuery({sort:v?undefined:'oldest'})})
 const filtered=computed(()=>{
  const matches=library.filter(p=>(category.value==='全部'||p.labels.includes(category.value))&&[p.title,p.editor,p.place,p.summary,...p.lines].join('').toLowerCase().includes(query.value.trim().toLowerCase()))
- return latest.value?matches.reverse():matches
+ return latest.value?[...matches].reverse():matches
 })
+const readingDay=computed(()=>route.query.stop!==undefined&&!route.query.view)
 const adjacent=computed(()=>{
  const p=selected.value!
+ if(readingDay.value){
+  const idxs=event.value.items,k=idxs.indexOf(p.i)
+  return [k>0?library[idxs[k-1]]:undefined,k>=0&&k<idxs.length-1?library[idxs[k+1]]:undefined]
+ }
  const list=filtered.value.includes(p)?filtered.value:library
  const i=list.indexOf(p)
  return [list[i-1],list[i+1]]
 })
 const related=computed(()=>library.filter(p=>p!==selected.value).sort((a,b)=>score(b)-score(a)).slice(0,3))
 function score(p:typeof library[number]){return p.labels.filter(k=>selected.value?.labels.includes(k)).length+(p.category===selected.value?.category?1:0)}
-function link(i:number){return {path:'/chronicles',query:{read:library[i].id}}}
+function listQuery(){
+ const q:Record<string,string>={view:'posts'}
+ if(category.value!=='全部')q.cat=category.value
+ if(query.value.trim())q.q=query.value.trim()
+ if(!latest.value)q.sort='oldest'
+ return q
+}
+function postLink(i:number){return {path:'/chronicles',query:{...listQuery(),read:library[i].id}}}
+function dayLoc(i:number){
+ for(let d=0;d<dates.length;d++){const k=dates[d].items.indexOf(i);if(k>=0)return {day:d,part:k}}
+ return {day:day.value,part:part.value}
+}
+function dayLink(i:number){const l=dayLoc(i);return {path:'/chronicles',query:{stop:String(l.day),...(l.part?{part:String(l.part)}:{})}}}
+function activityLink(i:number){const l=dayLoc(i);return {path:'/chronicles',query:{stop:String(l.day),...(l.part?{part:String(l.part)}:{}),read:library[i].id}}}
+function voiceLink(i:number){return {path:'/chronicles',query:{view:'voices',...(voice.value?{voice:String(voice.value)}:{}),read:library[i].id}}}
+function link(i:number){
+ if(readingDay.value)return activityLink(i)
+ if(route.query.view==='voices')return voiceLink(i)
+ return postLink(i)
+}
+const backTo=computed(()=>{
+ if(readingDay.value)return dayLink(library.indexOf(selected.value!))
+ if(route.query.view==='voices')return {path:'/chronicles',query:{view:'voices',...(voice.value?{voice:String(voice.value)}:{})}}
+ return {path:'/chronicles',query:listQuery()}
+})
+const backLabel=computed(()=>readingDay.value?'实践历程':route.query.view==='voices'?'人物访谈':'实践推文')
 watch(()=>route.fullPath,()=>{
  if(route.path==='/chronicles')document.title=(selected.value?.title||'琢石纪事')+' · 琢石寻光'
 },{immediate:true,flush:'post'})
@@ -97,7 +138,7 @@ watch(()=>route.fullPath,()=>{
 <button v-for="[id,label] in tabs" :key="id" type="button" :class="{active:active===id}" :aria-current="active===id?'true':undefined" @click="go(id)">{{label}}</button>
 </nav>
 <article v-if="selected" :key="selected.id">
-<RouterLink class="back" to="/chronicles?view=posts"><ArrowLeft :size="16"/>返回实践推文</RouterLink>
+<RouterLink class="back" :to="backTo"><ArrowLeft :size="16"/>返回{{backLabel}}</RouterLink>
 <h2>{{selected.title}}</h2>
 <small>琢石寻Guang　·　{{selected.date}}　·　主编 {{selected.editor}}</small>
 <p class="abstract">{{selected.summary}}</p>
@@ -105,7 +146,10 @@ watch(()=>route.fullPath,()=>{
 <div class="prose"><template v-for="(line,i) in selected.lines" :key="i">
 <h3 v-if="line.length<23&&!/[。！？●▫]/.test(line)">{{line}}</h3><p v-else>{{line}}</p>
 </template></div>
+<div class="articleActions">
 <a :href="selected.url" class="pill" target="_blank" rel="noopener">微信原文 <ArrowUpRight/></a>
+<RouterLink v-if="outcome" class="pill alt" :to="{path:'/results',query:{view:outcome.view}}">相关成果 · {{outcome.label}} <ArrowUpRight/></RouterLink>
+</div>
 <div class="paging"><div v-for="(a,i) in adjacent" :key="i"><RouterLink v-if="a" :to="link(a.i)"><small>{{i?'下一篇 →':'← 上一篇'}}</small>{{a.title}}</RouterLink></div></div>
 <h3>相关阅读</h3><RouterLink class="recommend" v-for="r in related" :key="r.id" :to="link(r.i)">{{r.title}}<ArrowUpRight/></RouterLink>
 </article>
@@ -119,7 +163,7 @@ watch(()=>route.fullPath,()=>{
 <button v-for="(d,i) in dates" :key="d.day" class="ticket" :class="{on:day===i}" :aria-pressed="day===i" @click="choose(i)">
 <i>No.{{pad(i+1)}}</i><b>{{ticketDate(d.day)}}</b><span>{{d.short}}</span><u v-if="d.items.length>1">{{d.items.length}}</u></button>
 </div>
-<div v-if="event.items.length>1" class="choices"><button v-for="(i,k) in event.items" :key="i" :aria-pressed="part===k" @click="part=k">{{library[i].place}}</button></div>
+<div v-if="event.items.length>1" class="choices"><button v-for="(i,k) in event.items" :key="i" :aria-pressed="part===k" @click="pickPart(k)">{{library[i].place}}</button></div>
 <section class="spread jspread" :key="post.id+day" aria-live="polite">
 <div class="postcard">
 <span class="tape"></span>
@@ -133,7 +177,7 @@ watch(()=>route.fullPath,()=>{
 <p class="lead">{{post.summary}}</p>
 <div class="gain"><b>01</b><div><strong>实践收获</strong><p>{{post.detail}}</p></div></div>
 <div class="actions">
-<RouterLink class="pill" :to="link(post.i)">查看完整活动记录 <ArrowUpRight/></RouterLink>
+<RouterLink class="pill" :to="activityLink(post.i)">查看完整活动记录 <ArrowUpRight/></RouterLink>
 <button v-if="nextStop" class="next" @click="choose(day+1)"><small>下一站</small><span>{{ticketDate(nextStop.day)}}　{{nextStop.short}}　→</span></button>
 </div>
 </div>
@@ -146,19 +190,30 @@ watch(()=>route.fullPath,()=>{
 <div class="tools"><label><Search :size="18"/><input type="search" v-model="query" aria-label="搜索推文" placeholder="搜索标题、正文、主编或地点"></label><button @click="latest=!latest">{{latest?'最新发布 ↓':'最早发布 ↑'}}</button></div>
 <div class="choices"><button v-for="c in categories" :key="c" :aria-pressed="category===c" @click="category=c">{{c}}</button></div>
 <p v-if="!filtered.length">没有匹配的推文。<button @click="category='全部';query=''">清空筛选</button></p>
-<div class="grid"><RouterLink v-for="p in filtered" :key="p.id" :to="link(p.i)">
+<div class="grid"><RouterLink v-for="p in filtered" :key="p.id" :to="postLink(p.i)">
 <img :src="p.cover" :alt="p.place" loading="lazy"><small>{{p.date}}　·　主编 {{p.editor}}</small><h3>{{p.title}}</h3><p>{{p.summary}}</p></RouterLink></div>
 </section>
 <section id="voices" class="sec">
 <div class="sec-head"><span>03</span><b>人物访谈</b><i></i><small>走访与座谈纪要</small></div>
-<div class="choices"><button v-for="(s,i) in stories" :key="s.name" :aria-pressed="voice===i" @click="voice=i">{{s.name}}</button></div>
+<div class="choices"><button v-for="(s,i) in stories" :key="s.name" :aria-pressed="voice===i" @click="pickVoice(i)">{{s.name}}</button></div>
 <section class="spread" :key="voice">
 <button class="photoBox" @click="show('image',0,picture(story.photo),story.name)"><img :src="picture(story.photo)" :alt="story.name+'相关活动'"><Expand/></button>
-<div><small>访谈纪要　／　{{story.role}}</small><h2>{{story.title}}</h2>
+<div class="voiceCopy">
+<div class="voiceMeta"><span class="tag">{{story.edited?'编辑整理':'原话实录'}}</span><time>{{story.date}}</time><span>{{story.place}}</span><span>{{story.role}}</span></div>
+<h2>{{story.title}}</h2>
 <div v-for="[title,note] in story.notes" :key="title"><h3>{{title}}</h3><p>{{note}}</p></div>
-<RouterLink class="pill" :to="link(story.post)">阅读走访记录 <ArrowUpRight/></RouterLink>
-<RouterLink v-if="voice===1" :to="link(2)">工作室交流 ↗</RouterLink></div></section>
-<p>根据团队公众号的座谈、工作室交流及市场走访记录整理，采用第三人称转述。</p>
+<div class="quoteBox">
+<strong>{{story.edited?'受访者原话与影音资料 · 待补充':'受访者原话'}}</strong>
+<template v-if="story.quotes.length"><blockquote v-for="(q,i) in story.quotes" :key="i">“{{q}}”</blockquote></template>
+<p v-else class="noQuote">现阶段公开材料为公众号推文的{{story.edited?'编辑整理稿，采用第三人称转述':'记录'}}，未收录受访者逐字原话，影音资料亦未提供。</p>
+<p class="auth"><b>授权范围：</b>{{story.authorization}}</p>
+</div>
+<div class="voiceLinks">
+<RouterLink class="pill" :to="voiceLink(story.post)">阅读走访记录 <ArrowUpRight/></RouterLink>
+<RouterLink v-if="voice===1" :to="voiceLink(2)">工作室交流 ↗</RouterLink>
+</div>
+</div></section>
+<p class="voiceFoot">以上人物访谈均标注整理方式与授权范围：编辑整理稿与受访者原话分开展示，未获得授权的姓名、原话与影像不进入公开页面。</p>
 </section>
 <div class="foot"><span>湖北汽车工业学院　·　2026 暑期社会实践</span><button type="button" @click="go('posts')">全部 {{library.length}} 篇推文 <ArrowRight/></button></div>
 </template>
@@ -284,6 +339,22 @@ article .back{display:inline-block;margin-bottom:12px}
 .paging a{display:block;margin:0;line-height:1.65}
 .recommend{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
 .recommend svg{width:18px}
+.articleActions{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.pill.alt{background:transparent;color:var(--pine);border:1px solid #104e4266;box-shadow:none}
+.pill.alt:hover{background:var(--pine);color:#fffef9;border-color:var(--pine)}
+.voiceCopy{min-width:0}
+.voiceMeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px;color:#5b6f61}
+.voiceMeta .tag{color:#7a4b1d;background:#f3e4c4;border-radius:20px;padding:3px 11px;font-size:12.5px;letter-spacing:.06em}
+.voiceMeta time{font-weight:600;color:#2b6a58}
+.quoteBox{margin:18px 0 4px;padding:16px 20px;border:1px dashed #c9bd9e;border-radius:14px;background:#fffef9cc}
+.quoteBox strong{display:block;font-size:13.5px;letter-spacing:.08em;color:#7a6230;margin-bottom:6px}
+.quoteBox .noQuote{font-size:14px;line-height:1.85;color:#566a60;margin:0 0 6px}
+.quoteBox blockquote{margin:8px 0;padding-left:14px;border-left:2px solid #b5872f;font-size:15px;line-height:1.9;color:#26443a}
+.quoteBox .auth{font-size:13.5px;line-height:1.8;color:#5f746c;margin:6px 0 0}
+.quoteBox .auth b{color:#2b6a58;font-weight:600}
+.voiceLinks{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:12px}
+.voiceLinks a:not(.pill){font-size:14px;color:var(--pine)}
+.voiceFoot{font-size:13.5px;line-height:1.8;color:#6a7e70;margin-top:22px;padding-top:14px;border-top:1px dashed #cfc4a6}
 @media(max-width:1000px){
  .spread,.grid{grid-template-columns:1fr 1fr;gap:24px}
  .spread img{aspect-ratio:1}
