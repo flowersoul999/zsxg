@@ -59,7 +59,7 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 <section class="summer">
 <picture><source :srcset="base+'team-summer.webp'" type="image/webp"><img class="heroImage" :src="base+'team-summer.png'" alt="林荫道上的琢石寻光团队主题插画" fetchpriority="high"></picture>
 <div class="marks"><img :src="base+'huat.png'" alt="湖北汽车工业学院校徽"><img :src="base+'team.png'" alt="琢石寻光队徽"><img class="svc" :src="base+'service.png'" alt="三下乡社会实践活动"></div>
-<div class="title"><h1>琢石寻光<span>社会实践团</span></h1><p>探寻绿松石文化密码，赋能乡村特色产业发展</p><p class="meta">2026 暑期社会实践　·　湖北十堰　·　竹山县绿松石产业调研</p></div>
+<div class="title"><h1>琢石寻光<span>社会实践团</span></h1><p>探寻绿松石文化密码，赋能乡村特色产业发展</p><p class="meta"><span>2026 暑期社会实践</span><span><i aria-hidden="true">·</i>湖北十堰</span><span><i aria-hidden="true">·</i>竹山县绿松石产业调研</span></p></div>
 <div class="explore">
 <button @click="jump('overview')">实践概况<ArrowDown :size="17"/></button>
 <a :href="base+'journal.html'">实践手账<ArrowUpRight :size="17"/></a>
