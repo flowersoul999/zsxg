@@ -1,6 +1,6 @@
 import articles from './articles.json'
 import posts from './posts.json'
-import {picture} from './homeData'
+import {picture,shot} from './homeData'
 const labels=[
  ['出征纪实'],['人物采访','文化宣传'],['人物采访','实地调研'],['文化宣传','实地调研'],['出征纪实'],
  ['实践总结','出征纪实'],['实地调研'],['志愿服务','文化宣传'],['实践总结','实地调研'],['实地调研','人物采访']
@@ -8,7 +8,7 @@ const labels=[
 const covers=['0-3','5-1','2-1','3-5','4-0','2-4','6-7','7-0','8-1','9-0']
 export const library=posts.map((p,i)=>{
  const text=articles.find(a=>a.id===p.id)!
- return {...p,...text,i,cover:picture(covers[i]),labels:labels[i]}
+ return {...p,...text,i,cover:shot(covers[i]),coverFull:picture(covers[i]),labels:labels[i]}
 })
 export const dates=[
  {day:'6 月 15 日',items:[1],place:'专家座谈会',short:'专家座谈会'},

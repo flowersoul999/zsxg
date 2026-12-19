@@ -1,5 +1,7 @@
 import {reactive} from 'vue'
 export const poster=import.meta.env.BASE_URL+'poster.jpg'
+// 卡片/列表显示用 900w WebP（64KB），放大预览与下载仍用 poster.jpg 原图，避免首屏下载 449KB
+export const posterCard=import.meta.env.BASE_URL+'poster-card.webp'
 export const channels=['小红书','QQ','抖音','公众号']
 export const positions=[20.15,31.15,42.12,53.1]
 export const posterMeta={

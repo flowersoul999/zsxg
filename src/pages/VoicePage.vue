@@ -3,7 +3,7 @@ import {computed,ref} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowUpRight,ArrowRight,Download,Expand,Scan,Newspaper,BarChart3,Clock,QrCode,Play} from 'lucide-vue-next'
 import Album from '../Album.vue'
-import {poster,channels,positions,show,posterMeta,platforms} from '../media'
+import {poster,posterCard,channels,positions,show,posterMeta,platforms} from '../media'
 import {reports,stats,statRules} from '../press'
 import {film} from '../homeData'
 import posts from '../posts.json'
@@ -33,7 +33,7 @@ const qrIndex=(name:string)=>channels.indexOf(name)
 <div class="poster">
 <RouterLink class="spot ore" to="/culture">＋ 原石</RouterLink>
 <RouterLink class="spot town" to="/chronicles">＋ 足迹</RouterLink>
-<button class="full" aria-label="放大琢石寻光宣传海报" @click="show('poster')"><img :src="poster" alt="琢石寻光团队宣传海报：2026 年暑期社会实践，探寻绿松石文化密码"></button>
+<button class="full" aria-label="放大琢石寻光宣传海报" @click="show('poster')"><img :src="posterCard" alt="琢石寻光团队宣传海报：2026 年暑期社会实践，探寻绿松石文化密码"></button>
 <button v-for="(name,i) in channels" :key="name" class="hot" :style="{left:positions[i]+'%'}" :aria-label="'放大'+name+'二维码'" @click="show('qr',i)"/>
 </div>
 </div>

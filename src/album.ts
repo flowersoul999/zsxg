@@ -10,6 +10,9 @@ export type Shot={
  caption?:string
  post?:number
  focus?:string
+ web?:string
+ thumb?:string
+ set?:string
 }
 
 export const kinds=['全部','调研走访','课堂培训','团队合影']

@@ -93,7 +93,7 @@ article{font-size:16px}
 .compare input{opacity:0;cursor:ew-resize;margin:0;padding:0}
 .compare b{position:absolute;height:100%;border-left:2px solid white;display:grid;align-items:center;font-size:32px;text-shadow:1px 1px black}
 .finished{display:grid;place-items:center;background:#154446}
-.finished div{height:78%;aspect-ratio:.78;border-radius:50%;border:8px ridge #dcc39a;background:radial-gradient(ellipse at 28% 20%,#ffffffe0,transparent 19%),url('/ore.png') 44% 50%/220% auto;box-shadow:inset -14px -16px 28px #062326dc,12px 12px 10px #0013118c}
+.finished div{height:78%;aspect-ratio:.78;border-radius:50%;border:8px ridge #dcc39a;background:radial-gradient(ellipse at 28% 20%,#ffffffe0,transparent 19%),url('/ore.webp') 44% 50%/220% auto;box-shadow:inset -14px -16px 28px #062326dc,12px 12px 10px #0013118c}
 .map button,.spot{position:absolute;transform:translate(-50%,-50%);background:var(--paper);padding:8px 12px;color:var(--ink);font-size:14px}
 .map .selected,.body .spot{background:#ab3b24;color:white}
 .ore{left:80%;top:37%}.town{left:57%;top:66%}

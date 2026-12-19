@@ -23,7 +23,13 @@ const workTo=computed(()=>{
  if(w.preview==='read')return {path:'/chronicles',query:{read:'选题手记｜为什么从一块绿松石出发.txt'}}
  return w.to||null
 })
-const assetWork=(name:string)=>['poster.jpg','mineral.png','team-summer.png'].includes(name)?import.meta.env.BASE_URL+name:picture(name)
+// 展示图走轻量 WebP；放大/下载仍用原图（由 Viewer/独立链接处理）
+const workWebp:Record<string,string>={'poster.jpg':'poster-card.webp','mineral.png':'mineral.webp','team-summer.png':'team-summer-1600.webp'}
+const assetWork=(name:string)=>{
+ if(workWebp[name])return import.meta.env.BASE_URL+workWebp[name]
+ if(/^https?:|^\//.test(name))return name  // 已是完整 URL（如 picture() 生成的）
+ return picture(name)
+}
 const publicFiles=files.filter(f=>f.status==='public')
 const pendingFiles=files.filter(f=>f.status==='pending')
 </script>
@@ -61,7 +67,7 @@ const pendingFiles=files.filter(f=>f.status==='pending')
 <h3>优先展示</h3>
 <div class="picks">
 <div v-for="h in highlights" :key="h.title" class="pick" :class="{dim:h.action==='pending'}">
-<img :src="h.image" :alt="h.title" loading="lazy">
+<img :src="assetWork(h.image)" :alt="h.title" loading="lazy" decoding="async">
 <div><small>{{h.action==='pending'?'待交接材料':'已公开代表作品'}}</small><h4>{{h.title}}</h4><p>{{h.desc}}</p>
 <button v-if="h.action==='poster'" class="pill" @click="show('poster')">查看作品 <ArrowUpRight :size="16"/></button>
 <RouterLink v-else-if="h.action==='culture'" class="pill" to="/culture">进入展项 <ArrowUpRight :size="16"/></RouterLink>

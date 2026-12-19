@@ -3,7 +3,7 @@ import {computed,nextTick,ref,watch,onMounted,onUnmounted} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,Expand,Search} from 'lucide-vue-next'
 import {library,dates,stories,outcomeFor} from '../chronicles'
-import {picture} from '../homeData'
+import {picture,shot} from '../homeData'
 import {show} from '../media'
 import Archive from '../Archive.vue'
 const route=useRoute(),router=useRouter()
@@ -147,7 +147,7 @@ watch(()=>route.fullPath,()=>{
 <h2>{{selected.title}}</h2>
 <small>琢石寻Guang　·　{{selected.date}}　·　主编 {{selected.editor}}</small>
 <p class="abstract">{{selected.summary}}</p>
-<button class="photoBox" @click="show('image',0,selected.cover,selected.heading)"><img :src="selected.cover" :alt="selected.heading"><Expand/></button>
+<button class="photoBox" @click="show('image',0,selected.coverFull,selected.heading)"><img :src="selected.cover" :alt="selected.heading"><Expand/></button>
 <div class="prose"><template v-for="(line,i) in selected.lines" :key="i">
 <h3 v-if="line.length<23&&!/[。！？●▫]/.test(line)">{{line}}</h3><p v-else>{{line}}</p>
 </template></div>
@@ -172,7 +172,7 @@ watch(()=>route.fullPath,()=>{
 <section class="spread jspread" :key="post.id+day" aria-live="polite">
 <div class="postcard">
 <span class="tape"></span>
-<button class="photoBox" @click="show('image',0,post.cover,post.heading)"><img :src="post.cover" :alt="post.heading"><Expand/></button>
+<button class="photoBox" @click="show('image',0,post.coverFull,post.heading)"><img :src="post.cover" :alt="post.heading"><Expand/></button>
 <p class="cap">{{event.day}}　·　{{placeLabel}}</p>
 <span class="seal">第<b>{{pad(day+1)}}</b>站</span>
 </div>
@@ -202,7 +202,7 @@ watch(()=>route.fullPath,()=>{
 <div class="sec-head"><span>03</span><b>人物访谈</b><i></i><small>走访与座谈纪要</small></div>
 <div class="choices"><button v-for="(s,i) in stories" :key="s.name" :aria-pressed="voice===i" @click="pickVoice(i)">{{s.name}}</button></div>
 <section class="spread" :key="voice">
-<button class="photoBox" @click="show('image',0,picture(story.photo),story.name)"><img :src="picture(story.photo)" :alt="story.name+'相关活动'"><Expand/></button>
+<button class="photoBox" @click="show('image',0,picture(story.photo),story.name)"><img :src="shot(story.photo)" :alt="story.name+'相关活动'" loading="lazy" decoding="async"><Expand/></button>
 <div class="voiceCopy">
 <div class="voiceMeta"><span class="tag">{{story.edited?'编辑整理':'原话实录'}}</span><time>{{story.date}}</time><span>{{story.place}}</span><span>{{story.role}}</span></div>
 <h2>{{story.title}}</h2>

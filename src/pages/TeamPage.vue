@@ -4,7 +4,7 @@ import {useRoute} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Download,X,Plus,ChevronLeft,ChevronRight} from 'lucide-vue-next'
 import {people,filters,sheets} from '../people'
 import {picture,read} from '../homeData'
-import {poster,show,channels,positions} from '../media'
+import {poster,posterCard,show,channels,positions} from '../media'
 import posts from '../posts.json'
 import Archive from '../Archive.vue'
 const chapters=['团队介绍','宣传海报','选题背景','团队成员','出发之前']
@@ -181,7 +181,7 @@ async function profile(i:number,lead=showingLeads.value){
 </div>
 <nav class="directory" aria-label="页面章节"><button v-for="(t,i) in chapters" :key="t" :aria-current="chapter===i" @click="jump(i)">{{t}}</button></nav>
 <section class="block spread" id="chapter1">
-<div class="poster"><button class="full" @click="show('poster')"><img :src="poster" alt="放大琢石寻光宣传海报"></button>
+<div class="poster"><button class="full" @click="show('poster')"><img :src="posterCard" alt="放大琢石寻光宣传海报"></button>
 <button v-for="(c,i) in channels" :key="c" :aria-label="'查看'+c+'二维码'" class="hot" :style="{left:positions[i]+'%'}" @click="show('qr',i)"/>
 <button class="spot who" type="button" aria-label="查看团队介绍" @click="jump(0)">队名 · 团队介绍 ↗</button>
 <RouterLink class="spot ore" to="/culture">灵石文化 ↗</RouterLink><RouterLink class="spot town" to="/chronicles">实践足迹 ↗</RouterLink></div>
@@ -340,7 +340,7 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .filters{gap:8px;margin-bottom:32px}
 .leads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 2.6vw;margin-bottom:clamp(60px,7vw,110px)}
 .leads button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:12px}
-.landscape{display:grid;justify-items:center;padding-top:18px;overflow:hidden;border-radius:16px 16px 0 0;background:linear-gradient(165deg,#f2f8f2e0,#dfeee4e6),url('/valley.png') center 52% / cover}
+.landscape{display:grid;justify-items:center;padding-top:18px;overflow:hidden;border-radius:16px 16px 0 0;background:linear-gradient(165deg,#f2f8f2e0,#dfeee4e6),url('/valley.webp') center 52% / cover}
 .leads .portrait{width:clamp(140px,12vw,185px);border-radius:50% 50% 0 0;transition:transform .35s}
 .identity{display:flex;gap:12px;align-items:center;color:#226853;font-size:14px}
 .identity b{font:700 26px var(--song);color:#123f34}

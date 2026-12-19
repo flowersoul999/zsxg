@@ -1,4 +1,4 @@
-export const sheets=['专家与指导团队','团队成员介绍 · 上','团队成员介绍 · 下'].map((title,i)=>({title,url:import.meta.env.BASE_URL+'people/'+i+'.jpg'}))
+export const sheets=['专家与指导团队','团队成员介绍 · 上','团队成员介绍 · 下'].map((title,i)=>({title,url:import.meta.env.BASE_URL+'people/'+i+'.webp'}))
 export const filters=['全部','专家顾问','指导老师','团队统筹','调研访谈','宣传影像','综合保障']
 /** 未列入此名单的成员视为未获公开授权：仅展示小组与岗位，不展示姓名、照片与个人简介 */
 export const privateMembers:string[]=[]
@@ -32,7 +32,7 @@ export const people=rows.map(([name,role,tags,bio,post,sheet,x,y,w])=>{
  const [width,height]=[[1669,954],[1280,2144],[1280,2087]][sheet]
  const h=sheet===0?w:Math.min(184,w*1.19)
  const portrait=name==='刘文博' ? {
-   backgroundImage:'url("'+import.meta.env.BASE_URL+'people/liu-wenbo.png")',
+   backgroundImage:'url("'+import.meta.env.BASE_URL+'people/liu-wenbo.webp")',
    backgroundSize:'contain',
    backgroundPosition:'center bottom',
    aspectRatio:String(w/h)

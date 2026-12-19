@@ -32,7 +32,7 @@ watch(idx,()=>{
  keep()
  if(calm())return
  const n=list.value.length
- for(const k of [1,-1]){const im=new Image();im.src=list.value[(idx.value+k+n)%n].src}
+ for(const k of [1,-1]){const im=new Image();im.src=list.value[(idx.value+k+n)%n].web||list.value[(idx.value+k+n)%n].src}
 })
 let sx=0
 function down(e:TouchEvent){sx=e.touches[0].clientX}
@@ -59,7 +59,7 @@ function up(e:TouchEvent){
 <figure class="mount">
 <button class="view" :aria-label="'放大查看：'+shot.title" @click="open()">
 <Transition name="swap" mode="out-in">
-<img :key="shot.src" :src="shot.src" :alt="shot.title" :style="{objectPosition:shot.focus||'50% 50%'}">
+<img :key="shot.src" :src="shot.web||shot.src" :srcset="shot.set" sizes="(max-width:700px) 92vw, 900px" :alt="shot.title" :style="{objectPosition:shot.focus||'50% 50%'}">
 </Transition>
 <span class="no">No. {{pad(shot.no)}}</span>
 <span class="zoom"><Expand :size="15"/>放大查看</span>
@@ -84,7 +84,7 @@ function up(e:TouchEvent){
 <ol class="film" ref="film" aria-label="相册目录">
 <li v-for="(s,i) in list" :key="s.src">
 <button type="button" :aria-current="i===idx" :aria-label="pad(s.no)+'　'+s.title" :title="s.title" @click="go(i)">
-<img :src="s.src" alt="" loading="lazy" draggable="false">
+<img :src="s.thumb||s.src" alt="" loading="lazy" decoding="async" draggable="false">
 <b>{{pad(s.no)}}</b><span>{{s.title}}</span>
 </button>
 </li>
