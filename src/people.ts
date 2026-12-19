@@ -32,7 +32,7 @@ export const people=rows.map(([name,role,tags,bio,post,sheet,x,y,w])=>{
  const [width,height]=[[1669,954],[1280,2144],[1280,2087]][sheet]
  const h=sheet===0?w:Math.min(184,w*1.19)
  const portrait=name==='刘文博' ? {
-   backgroundImage:'url("'+import.meta.env.BASE_URL+'people/liu-wenbo.webp")',
+   backgroundImage:'url("'+import.meta.env.BASE_URL+'people/liu-wenbo-v2.webp")',
    backgroundSize:'contain',
    backgroundPosition:'center bottom',
    aspectRatio:String(w/h)
