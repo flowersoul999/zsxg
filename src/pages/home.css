@@ -1,13 +1,12 @@
 .landing{background:#fffef9;color:#123d33}
 .summer{height:100svh;min-height:390px;position:relative;isolation:isolate;color:white;background:#235643}
 .heroImage,.summer:after{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 46%;z-index:-2}
-.summer:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 46% 34% at 0% 0%,#021d15d6,transparent 74%)}
+.summer:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 46% 34% at 0% 0%,#f4fffaeb,transparent 74%)}
 .summer:after{content:'';z-index:-1;background:linear-gradient(#003c2452,#08372770 31%,#082f2747 41%,transparent 53%,transparent 78%,#03241eca)}
 .marks,.logos{display:flex;align-items:center;gap:15px;width:fit-content}
-.marks{position:absolute;top:22px;left:4%;gap:clamp(12px,1.6vw,26px);filter:drop-shadow(0 2px 4px #00150fc4) drop-shadow(0 6px 16px #00150f9e)}
+.marks{position:absolute;top:24px;left:4%;gap:clamp(14px,1.8vw,28px);filter:drop-shadow(0 1px 3px #00251b9e) drop-shadow(0 4px 12px #00251b59)}
 .marks img,.logos img{width:auto;height:clamp(55px,5vw,85px)}
-.marks img{height:clamp(64px,6vw,104px)}
-.marks img.svc{height:clamp(52px,4.9vw,84px)}
+.marks img{height:clamp(56px,4.9vw,78px)}
 .title{position:absolute;top:28%;transform:translateY(-50%);width:100%;text-align:center;color:#ecfff8;text-shadow:0 3px 14px #023d37aa;padding:0 5%}
 h1{font:normal min(8.2vw,14vh)/1.14 brush,KaiTi,serif}
 .title p{margin-top:1.6vh;letter-spacing:.18em;color:#fff;text-shadow:0 1px 4px #03362c,0 1px 14px #022f27;font-size:clamp(16px,1.4vw,25px);font-weight:600}
@@ -81,7 +80,7 @@ time{margin:16px 0 6px}
 .shelf>div{flex-basis:44%}
 }
 @media(max-width:760px){
-.marks{padding:0;top:18px;gap:8px}.marks img{height:46px}.marks img.svc{height:36px}
+.marks{padding:0;top:18px;gap:9px}.marks img{height:44px}
 .heroImage{object-position:58% center}
 h1{font-size:19vw}h1 span{display:block;font-size:11vw;margin-top:9px}
 .title{top:27%;padding:0 4%}
