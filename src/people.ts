@@ -31,6 +31,11 @@ const rows:[string,string,number[],string,number,number,number,number,number][]=
 export const people=rows.map(([name,role,tags,bio,post,sheet,x,y,w])=>{
  const [width,height]=[[1669,954],[1280,2144],[1280,2087]][sheet]
  const h=sheet===0?w:Math.min(184,w*1.19)
- const portrait={backgroundImage:'url("'+sheets[sheet].url+'")',backgroundSize:width/w*100+'% '+height/h*100+'%',backgroundPosition:x/(width-w)*100+'% '+y/(height-h)*100+'%',aspectRatio:String(w/h)}
+ const portrait=name==='刘文博' ? {
+   backgroundImage:'url("'+import.meta.env.BASE_URL+'people/liu-wenbo.png")',
+   backgroundSize:'contain',
+   backgroundPosition:'center bottom',
+   aspectRatio:String(w/h)
+ } : {backgroundImage:'url("'+sheets[sheet].url+'")',backgroundSize:width/w*100+'% '+height/h*100+'%',backgroundPosition:x/(width-w)*100+'% '+y/(height-h)*100+'%',aspectRatio:String(w/h)}
  return {name,role,tags,bio,post,sheet,portrait,publicOk:!privateMembers.includes(name),insight:insights[name]}
 })
