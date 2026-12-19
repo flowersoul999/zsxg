@@ -29,21 +29,13 @@ watch(()=>route.fullPath,()=>{
 <button class="openNav" aria-haspopup="dialog" @click="drawer?.showModal()"><Menu :size="18"/>菜单</button>
 <dialog class="indexSheet" ref="drawer" aria-label="网站导航" @click.self="drawer?.close()">
 <div class="leaves">
-<header class="head">
-<div class="brand"><span class="seal" aria-hidden="true">目录</span><div><b>琢石寻光</b><small>社会实践团 · 网站导览</small></div></div>
-<button class="close" aria-label="关闭菜单" @click="drawer?.close()"><X :size="17"/></button>
-</header>
-<nav aria-label="实践专题">
-<section v-for="([slug,name],i) in pages.slice(1)" :key="slug" :class="{on:seg===slug}">
-<span class="no" aria-hidden="true">{{String(i+1).padStart(2,'0')}}</span>
-<div>
-<h3><RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink></h3>
-<div class="sub"><RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink></div>
-</div>
-</section>
-</nav>
-<footer class="foot">
+<div class="top"><span class="cap"><i></i>目录</span><button class="close" aria-label="关闭菜单" @click="drawer?.close()"><X :size="15"/></button></div>
 <RouterLink class="back" to="/" @click="drawer?.close()"><CornerUpLeft :size="15"/>返回首页</RouterLink>
+<div v-for="([slug,name],i) in pages.slice(1)" :key="slug" class="grp" :class="{on:seg===slug}">
+<h3><RouterLink :to="'/'+slug" @click="drawer?.close()">{{name}}</RouterLink></h3>
+<div class="chips"><RouterLink v-for="[text,target] in entries[i]" :key="text" :to="'/'+target" :class="{cur:isCurrent(target)}" @click="drawer?.close()">{{text}}</RouterLink></div>
+</div>
+<footer class="foot">
 <StampBook/>
 <button class="follow" @click="drawer?.close();show('qr',3)"><QrCode :size="15"/>关注团队</button>
 </footer>

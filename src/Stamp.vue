@@ -28,7 +28,7 @@ function save(){
  const a=document.createElement('a');a.download='寻光印记.png';a.href=c.toDataURL();a.click()
 }
 </script>
-<template><button class="stamps" @click="book?.showModal()"><Stamp :size="18"/>寻光印记 {{seen.length}}/5</button>
+<template><button class="stamps" @click="book?.showModal()"><Stamp :size="18"/>寻光印记<span class="dots" aria-hidden="true"><i v-for="n in 5" :key="n" :class="{off:n>seen.length}"></i></span><b>{{seen.length}}/5</b></button>
 <dialog ref="book"><section class="passport"><div class="bar"><h2>寻光印记</h2><button @click="book?.close()"><X/></button></div>
 <p>翻阅五个专题，集齐印记后领取纪念票。</p>
 <RouterLink v-for="[url,title] in pages.slice(1)" :key="url" :to="'/'+url" @click="book?.close()" :class="{marked:seen.includes('/'+url)}">{{title}}</RouterLink>
