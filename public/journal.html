@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -244,16 +244,19 @@ body.bound #pages .right{box-shadow:0 3px #aa9675,1px 6px #fff1d5,1px 8px #af987
 #music[aria-pressed=false]{opacity:.72}
 #rotateTip{display:none}
 @media(max-width:760px) and (orientation:portrait){
- #rotateTip:not([hidden]){position:fixed;z-index:12;top:max(60px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 6px 8px 15px;width:max-content;max-width:94vw;background:#203a55;color:#fff9e8;border:1px solid #f1cd8888;border-radius:14px;box-shadow:0 5px 18px #44321838;font-size:14px}
- #rotateTip svg{width:29px;height:29px;stroke:#f7d58e;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
- #rotateTip button{width:34px;height:34px;font-size:22px;color:#fbe3b6}
+ #rotateTip:not([hidden]){position:fixed;z-index:12;top:max(60px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 6px 8px 14px;width:max-content;max-width:94vw;background:#203a55;color:#fff9e8;border:1px solid #f1cd8888;border-radius:14px;box-shadow:0 5px 18px #44321838;font-size:14px}
+ #rotateTip svg{width:29px;height:29px;flex:none;stroke:#f7d58e;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #rotateTip span{display:flex;flex-direction:column;gap:3px;line-height:1.3}
+ #rotateTip b{font-weight:600}
+ #rotateTip small{font-size:11.5px;opacity:.72;letter-spacing:.2px}
+ #rotateTip button{width:34px;height:34px;flex:none;font-size:22px;color:#fbe3b6}
 }
-@media(max-width:365px){#music[aria-pressed=true]::after{display:none}#rotateTip:not([hidden]){font-size:13px;gap:6px}}
+@media(max-width:365px){#music[aria-pressed=true]::after{display:none}#rotateTip:not([hidden]){font-size:13px;gap:6px}#rotateTip small{font-size:10.5px}}
 </style>
 <body class="bound"><canvas id="desk" aria-hidden="true"></canvas>
 <aside id="rotateTip" hidden>
 <svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-32 16 16)"><rect x="9" y="4" width="14" height="24" rx="2.5"/><path d="M15 25h2"/></g><path d="M3 19a13 13 0 0 0 9 10m-5-1 5 1-1-5M29 13a13 13 0 0 0-9-10m5 1-5-1 1 5"/></svg>
-<span role="status">建议横屏阅读，左右两页一起看</span>
+<span role="status"><b>建议横屏阅读，左右两页一起看</b><small>旋转没反应？请打开系统的「自动旋转」</small></span>
 <button aria-label="关闭横屏提示">×</button>
 </aside>
 <header>
@@ -619,24 +622,30 @@ function settle(){
  $('#write').disabled=false
 }
 $('#write').onclick=()=>writing?finishText():prepareText()()
-// One continuous filtered paper sound, plus short pick-up and landing transients.
-let fx,bed,tone,volume,paperOn=true
+// One soft filtered paper sound, plus gentle pick-up and landing swishes.
+// Pink noise + low-pass keeps the texture warm instead of hissy and sharp.
+let fx,bed,tone,soft,volume,paperOn=true
 function enablePaper(){
  if(!paperOn||!window.AudioContext)return
  if(!fx){
   fx=new AudioContext()
   bed=fx.createBuffer(1,fx.sampleRate*2,fx.sampleRate)
   const samples=bed.getChannelData(0)
-  let grain=0
+  let grain=0,b0=0,b1=0,b2=0
   for(let i=0;i<samples.length;i++){
-   if(i%240===0)grain=.38+Math.random()*.62
-   samples[i]=(Math.random()*2-1)*grain
+   if(i%300===0)grain=.45+Math.random()*.55
+   const white=Math.random()*2-1
+   b0=.99765*b0+white*.099046
+   b1=.963*b1+white*.296516
+   b2=.57*b2+white*1.052691
+   samples[i]=(b0+b1+b2+white*.1848)*.22*grain
   }
   const loop=fx.createBufferSource()
   loop.buffer=bed;loop.loop=true
-  tone=fx.createBiquadFilter();tone.type='bandpass';tone.Q.value=.75
+  tone=fx.createBiquadFilter();tone.type='bandpass';tone.Q.value=.7
+  soft=fx.createBiquadFilter();soft.type='lowpass';soft.frequency.value=1800;soft.Q.value=.5
   volume=fx.createGain();volume.gain.value=0
-  loop.connect(tone).connect(volume).connect(fx.destination)
+  loop.connect(tone).connect(soft).connect(volume).connect(fx.destination)
   loop.start()
  }
  if(fx.state==='suspended')fx.resume().catch(()=>{})
@@ -644,22 +653,24 @@ function enablePaper(){
 function rustle(speed){
  if(!fx||!paperOn)return
  const t=fx.currentTime,k=Math.min(1,Math.abs(speed)/5)
- tone.frequency.setTargetAtTime(750+2350*k,t,.02)
+ tone.frequency.setTargetAtTime(360+900*k,t,.03)
+ soft.frequency.setTargetAtTime(1300+900*k,t,.04)
  volume.gain.cancelScheduledValues(t)
- volume.gain.setTargetAtTime(.38*k,t,.018)
- volume.gain.setTargetAtTime(0,t+.07,.035)
+ volume.gain.setTargetAtTime(.2*k,t,.03)
+ volume.gain.setTargetAtTime(0,t+.06,.05)
 }
 function paperHit(land,power=1){
  if(!fx||!paperOn)return
  const t=fx.currentTime
- for(const [freq,delay,duration,amp] of (land?[[290,0,.16,.83],[1800,.004,.13,.35],[850,.034,.105,.25]]:[[3200,0,.09,.24],[1400,.024,.13,.19]])){
-  const src=fx.createBufferSource(),f=fx.createBiquadFilter(),v=fx.createGain()
-  src.buffer=bed;f.type='bandpass';f.frequency.value=freq;f.Q.value=land?1.1:.68
+ for(const [freq,delay,duration,amp] of (land?[[220,0,.2,.3],[520,.012,.16,.15],[1100,.032,.1,.07]]:[[780,0,.11,.1],[430,.018,.12,.08]])){
+  const src=fx.createBufferSource(),f=fx.createBiquadFilter(),lp=fx.createBiquadFilter(),v=fx.createGain()
+  src.buffer=bed;f.type='bandpass';f.frequency.value=freq;f.Q.value=land?.95:.65
+  lp.type='lowpass';lp.frequency.value=2000;lp.Q.value=.4
   const a=t+delay
-  v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(amp*power,a+.008)
+  v.gain.setValueAtTime(0,a);v.gain.linearRampToValueAtTime(amp*power,a+.014)
   v.gain.exponentialRampToValueAtTime(.0001,a+duration)
-  src.connect(f).connect(v).connect(fx.destination)
-  src.start(a,Math.random(),duration)
+  src.connect(f).connect(lp).connect(v).connect(fx.destination)
+  src.start(a,Math.random(),duration+.05)
  }
 }
 $('#paper').onclick=()=>{
@@ -1107,11 +1118,26 @@ document.onkeydown=e=>{
  if(e.key==='ArrowRight')step(1)
  if(e.key==='ArrowLeft')step(-1)
 }
-single.onchange=()=>{
+// Mobile in-app browsers report the new viewport late (or only through resize),
+// so re-check the single/landscape layout on every signal instead of matchMedia alone.
+let layoutSingle=single.matches,relayoutTimer=0,relayoutTries=0
+function relayout(){
+ // A page turn or cover swing owns the pages right now; re-check once it settles.
+ if(coverFrame||coverDrag||$('.turn')){
+  if(!relayoutTimer&&relayoutTries++<80)relayoutTimer=setTimeout(()=>{relayoutTimer=0;relayout()},160)
+  return
+ }
+ relayoutTimer=relayoutTries=0
+ if(single.matches===layoutSingle)return
+ layoutSingle=single.matches
  const closed=shut
  go(page,false)
  restCover(closed)
 }
+single.onchange=relayout
+addEventListener('resize',relayout)
+addEventListener('orientationchange',()=>[80,220,480].forEach(ms=>setTimeout(relayout,ms)))
+screen.orientation?.addEventListener?.('change',()=>[80,220].forEach(ms=>setTimeout(relayout,ms)))
 // The chronicle's seven stops include three sessions on July 13.
 const params=new URLSearchParams(location.search)
 const stop=params.get('stop')
@@ -1188,10 +1214,14 @@ if(portraitPhone.matches){
  const dismissTip=()=>{rotateTip.hidden=true}
  rotateTip.querySelector('button').onclick=dismissTip
  portraitPhone.addEventListener('change',dismissTip,{once:true})
+ // Some webviews skip the media-query event but still fire these.
+ const dismissWide=()=>{if(innerWidth>innerHeight)dismissTip()}
+ addEventListener('orientationchange',()=>setTimeout(dismissWide,150))
+ addEventListener('resize',dismissWide)
  document.addEventListener('pointerdown',e=>{
   if(!rotateTip.contains(e.target))dismissTip()
  },{once:true,capture:true})
- setTimeout(dismissTip,6500)
+ setTimeout(dismissTip,7000)
 }
 </script>
 </html>
