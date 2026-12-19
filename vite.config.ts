@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import fs from 'node:fs'
 import path from 'path'
 
-// history 路由直接访问 /team 这类深链时 GitHub Pages 会返回 404；
+// history 路由部署在 GitHub Pages 项目站点时，直接访问 /zsxg/team 这类深链会 404；
 // 复制一份 index.html 为 404.html，让 Pages 用 SPA 入口兜底，路由再按当前路径渲染
 function spaFallback() {
   return {
@@ -16,13 +16,12 @@ function spaFallback() {
   }
 }
 
-export default defineConfig(() => {
-  // 全站统一根路径：自定义域 zsxg.jojocode.cn 直连 GitHub Pages 源站，
-  // 由 Cloudflare 前置做 CDN；不再走 /zsxg/ 项目站点子路径
-  const base = '/'
+export default defineConfig(({ command }) => {
+  const isDev = command === 'serve'
 
   return {
-    base,
+    // 本地开发用根路径，打包部署用 /zsxg/（GitHub Pages 项目站点规则）
+    base: isDev ? '/' : '/zsxg/',
     server: {
       host: '0.0.0.0',
       port: 5173,
