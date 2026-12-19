@@ -227,12 +227,12 @@ watch(()=>route.fullPath,()=>{
 <style scoped>
 .chron{background:radial-gradient(#ded4bb 1px,transparent 1.2px) 0 0/20px 20px,#f6f1e4;min-height:100svh;padding-bottom:3vw;color:#103f36;--line:#d8cfb6;--pine:#104e42;--gold:#b5872f;overflow-x:clip}
 .width{width:min(88%,1320px);margin:auto}
-header{background:#0b493d;color:#f6fff4}
-header .width{height:84px;display:flex;align-items:center;gap:18px}
-header b{font:26px brush,KaiTi,serif;border-left:1px solid #ffffff60;padding-left:18px}
-header a{display:inline-flex;align-items:center;gap:6px}
-header a:hover{color:#ffe4ac}
-.mast{padding:38px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{color:#1d4c41;font-size:15px}
+header .width{height:88px;display:flex;align-items:center;gap:26px}
+header b{font:normal 26px brush,KaiTi,serif;border-left:1px solid #103f3d33;padding-left:24px;color:#123d33}
+header a{display:inline-flex;align-items:center;gap:6px;color:inherit}
+header a:hover{color:#0b6b5b}
+.mast{padding:30px 0 20px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .journal-preview,.journal-stop,.journal-preview strong{display:inline-flex;align-items:center;gap:7px;color:var(--pine)}
 .journal-preview{gap:16px;flex:none;align-self:center;text-decoration:none;padding-right:1vw}
 .journal-preview img{width:clamp(140px,15vw,214px);height:auto;transform:rotate(-6deg);filter:drop-shadow(0 8px 6px #48291330)}
@@ -379,7 +379,7 @@ article .back{display:inline-block;margin-bottom:12px}
  .jspread .photoBox img{aspect-ratio:1.6}
 }
 @media(max-width:760px){
- header .width{height:76px;font-size:14px}header b{font-size:20px}
+ header .width{height:76px;font-size:14px;gap:15px}header b{font-size:20px;padding-left:15px}
  .mast{padding:26px 0 16px}
  .tabbar{width:100%}
  .tabbar button{flex:1;padding:11px 4px;font-size:14px}
