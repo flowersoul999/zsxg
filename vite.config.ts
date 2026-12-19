@@ -13,6 +13,7 @@ export default defineConfig(({ command }) => {
       port: 5173,
     },
     optimizeDeps: {
+      include: ['three'],
       // lucide-vue-next 包的 .map 文件为空，dev 预打包会解析失败，交给浏览器原生 ESM 处理
       exclude: ['lucide-vue-next'],
     },
