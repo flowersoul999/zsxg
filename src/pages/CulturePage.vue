@@ -56,15 +56,166 @@ function fail3d(){
  modelReady.value=false
 }
 
-/* 形成动画 */
-const flowEl=ref<HTMLElement>(),pinEl=ref<HTMLElement>()
+/* 形成动画 —— 岩层剖面：滚动进度驱动 canvas 分层显影（岩石 → 接触带 → 水流 → 矿脉） */
+const geo={
+ strata:import.meta.env.BASE_URL+'geology/strata.webp',
+ slate:import.meta.env.BASE_URL+'geology/slate.webp',
+ seep:import.meta.env.BASE_URL+'geology/seep.webp',
+ seepPath:import.meta.env.BASE_URL+'geology/seep-path.webp',
+ contact:import.meta.env.BASE_URL+'geology/contact.webp',
+ deposit:import.meta.env.BASE_URL+'geology/deposit.webp',
+ depositPath:import.meta.env.BASE_URL+'geology/deposit-path.webp',
+}
+const flowEl=ref<HTMLElement>(),pinEl=ref<HTMLElement>(),strataCanvas=ref<HTMLCanvasElement>()
+const strataReady=ref(false)
 const progress=ref(1),animated=ref(true)
 const stage=computed(()=>Math.min(2,Math.floor(progress.value*3)))
 const clamp01=(n:number)=>Math.min(1,Math.max(0,n))
-const waterOff=computed(()=>1-clamp01(progress.value*2.2))
-const veinOff=computed(()=>1-clamp01((progress.value-.5)*2.2))
-const branchOff=computed(()=>1-clamp01((progress.value-.56)*2.6))
-const hot=computed(()=>clamp01((progress.value-.42)*3.2))
+/* 三个阶段的显影区间：水 0.01–0.30 ／ 接触带 0.35–0.49 ／ 矿脉 0.58–0.95 */
+const waterAt=computed(()=>clamp01((progress.value-.01)/.29))
+const contactAt=computed(()=>clamp01((progress.value-.35)/.14))
+const oreAt=computed(()=>clamp01((progress.value-.58)/.37))
+/* 分步查看（≤900px 或减少动态）：每步的起止进度 */
+const STAGE_START=[0,.34,.65] as const,STAGE_END=[.32,.655,.985] as const
+const GW=1520,GH=1000,MW=380,MH=250
+let strataCtx:CanvasRenderingContext2D|null=null
+let waterCv:HTMLCanvasElement|null=null,oreCv:HTMLCanvasElement|null=null,maskCv:HTMLCanvasElement|null=null
+let geoLayers:{slate:HTMLImageElement,seep:HTMLImageElement,contact:HTMLImageElement,deposit:HTMLImageElement}|null=null
+let pathWater:Uint8ClampedArray|null=null,pathOre:Uint8ClampedArray|null=null
+let geoLoading=false,animRaf=0,visible=false,flowIO:IntersectionObserver|null=null
+let playing=false,playFrom=0,playGoal=0,playT0=0,playDur=0
+function initStrata(){
+ const cv=strataCanvas.value
+ if(strataCtx||!cv)return
+ const ctx=cv.getContext('2d')
+ if(!ctx)return
+ strataCtx=ctx
+ waterCv=document.createElement('canvas');waterCv.width=GW;waterCv.height=GH
+ oreCv=document.createElement('canvas');oreCv.width=GW;oreCv.height=GH
+ maskCv=document.createElement('canvas');maskCv.width=MW;maskCv.height=MH
+}
+const loadImg=(src:string)=>new Promise<HTMLImageElement>((res,rej)=>{const im=new Image();im.decoding='async';im.onload=()=>res(im);im.onerror=()=>rej(new Error(src));im.src=src})
+function loadMask(src:string){
+ return loadImg(src).then(im=>{
+  const c=document.createElement('canvas');c.width=MW;c.height=MH
+  const x=c.getContext('2d',{willReadFrequently:true})
+  if(!x)throw new Error('ctx')
+  x.drawImage(im,0,0,MW,MH)
+  return x.getImageData(0,0,MW,MH).data
+ })
+}
+async function loadStrata(){
+ if(geoLoading||geoLayers)return
+ geoLoading=true
+ try{
+  initStrata()
+  const [slate,seep,contact,deposit,pw,po]=await Promise.all([
+   loadImg(geo.slate),loadImg(geo.seep),loadImg(geo.contact),loadImg(geo.deposit),
+   loadMask(geo.seepPath),loadMask(geo.depositPath),
+  ])
+  geoLayers={slate,seep,contact,deposit};pathWater=pw;pathOre=po
+  strataReady.value=true
+  drawStrata(performance.now())
+  if(visible)kick()
+ }catch{/* 纹理加载失败：保留海报图作降级，不报错 */}
+ finally{geoLoading=false}
+}
+/* 把 380×250 的顺序图按阈值 reveal 切成柔边蒙版（顺序图 R 通道：0 最早显现，255 永不显现） */
+let maskImg:ImageData|null=null
+function revealMask(cv:HTMLCanvasElement,path:Uint8ClampedArray,reveal:number){
+ const c=cv.getContext('2d')
+ if(!c)return
+ if(!maskImg)maskImg=c.createImageData(MW,MH)
+ const d=maskImg.data
+ const T=reveal*.98,S=.055
+ for(let i=0,j=0,n=MW*MH;i<n;i++,j+=4){
+  const a=(T-path[j]/255)/S
+  d[j]=238;d[j+1]=250;d[j+2]=255
+  d[j+3]=a<=0?0:a>=1?255:a*255
+ }
+ c.putImageData(maskImg,0,0)
+}
+function drawStrata(now:number){
+ const ctx=strataCtx,L=geoLayers,wc=waterCv,oc=oreCv,mc=maskCv
+ if(!ctx||!L||!wc||!oc||!mc||!pathWater||!pathOre)return
+ const t=now/1000,p=progress.value,wA=waterAt.value,cA=contactAt.value,oA=oreAt.value
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
+ ctx.clearRect(0,0,GW,GH)
+ ctx.drawImage(L.slate,0,0,GW,GH)
+ /* 接触带：相遇阶段浮起，沉淀阶段回落到常态 */
+ if(cA>0){ctx.globalAlpha=cA*(1-.5*clamp01((p-.66)/.3));ctx.drawImage(L.contact,0,0,GW,GH);ctx.globalAlpha=1}
+ /* 水流：沿裂隙从入口向下显影，叠一条向下移动的高光带 */
+ if(wA>0){
+  const x=wc.getContext('2d')
+  if(x){
+   x.globalCompositeOperation='source-over';x.globalAlpha=1
+   x.clearRect(0,0,GW,GH)
+   x.drawImage(L.seep,0,0,GW,GH)
+   x.globalCompositeOperation='source-atop'
+   for(let i=0;i<3;i++){
+    const y0=((t*150+i*360)%1480)-320
+    const gr=x.createLinearGradient(0,y0,0,y0+250)
+    gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(240,253,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)')
+    x.fillStyle=gr;x.fillRect(0,y0,GW,250)
+   }
+   if(wA<.999){revealMask(mc,pathWater,wA);x.globalCompositeOperation='destination-in';x.drawImage(mc,0,0,GW,GH)}
+   x.globalCompositeOperation='source-over'
+   ctx.drawImage(wc,0,0)
+  }
+ }
+ /* 矿脉：从交汇中心向四周生长 */
+ if(oA>0){
+  const x=oc.getContext('2d')
+  if(x){
+   x.globalCompositeOperation='source-over';x.globalAlpha=1
+   x.clearRect(0,0,GW,GH)
+   x.drawImage(L.deposit,0,0,GW,GH)
+   if(oA<.999){revealMask(mc,pathOre,oA);x.globalCompositeOperation='destination-in';x.drawImage(mc,0,0,GW,GH);x.globalCompositeOperation='source-over'}
+   ctx.drawImage(oc,0,0)
+  }
+ }
+ /* 交汇处的反应微光：相遇阶段亮起，进入沉淀后渐弱 */
+ const react=clamp01((p-.34)/.1)*(1-clamp01((p-.7)/.22))
+ if(react>.002){
+  const pulse=.74+.26*Math.sin(t*2.4)
+  const cx=812,cy=560,rr=200
+  const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,rr)
+  gr.addColorStop(0,`rgba(206,255,234,${(.5*react*pulse).toFixed(3)})`)
+  gr.addColorStop(.38,`rgba(110,236,200,${(.22*react*pulse).toFixed(3)})`)
+  gr.addColorStop(1,'rgba(60,200,170,0)')
+  ctx.globalCompositeOperation='lighter'
+  ctx.fillStyle=gr;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)
+  ctx.globalCompositeOperation='source-over'
+ }
+ /* 四周轻微压暗，让画面收进卡片 */
+ const vg=ctx.createRadialGradient(GW/2,GH*.46,GH*.34,GW/2,GH*.46,GW*.6)
+ vg.addColorStop(0,'rgba(4,14,16,0)');vg.addColorStop(1,'rgba(4,14,16,.42)')
+ ctx.fillStyle=vg;ctx.fillRect(0,0,GW,GH)
+}
+const easeInOut=(k:number)=>k<.5?2*k*k:1-2*(1-k)*(1-k)
+function engine(now:number){
+ animRaf=0
+ if(playing){
+  const k=playDur>0?clamp01((now-playT0)/playDur):1
+  progress.value=playFrom+(playGoal-playFrom)*easeInOut(k)
+  if(k>=1)playing=false
+ }
+ drawStrata(now)
+ if(playing||(visible&&animated.value))animRaf=requestAnimationFrame(engine)
+}
+function kick(){if(!animRaf&&(visible||playing))animRaf=requestAnimationFrame(engine)}
+function playTo(from:number,to:number,dur:number){
+ if(animated.value)return
+ progress.value=from
+ playFrom=from;playGoal=to;playT0=performance.now();playDur=dur;playing=true
+ kick()
+}
+function pickStage(i:number){
+ if(animated.value)return
+ playTo(STAGE_START[i],STAGE_END[i],i===0?1100:1300)
+}
+function replay(){if(animated.value)return;playTo(0,1,4600)}
+watch(progress,()=>{if(visible&&!animRaf)kick()})
 
 /* 琢磨对照 / 历史年表 */
 const split=ref(50),era=ref(0)
@@ -107,7 +258,7 @@ function measure(){
  }
  const el=flowEl.value,pin=pinEl.value
  if(!el||!pin)return
- if(!animated.value){progress.value=1;return}
+ if(!animated.value)return
  const top=parseFloat(getComputedStyle(pin).top)||0
  const total=el.offsetHeight-innerHeight+top
  const r=el.getBoundingClientRect()
@@ -143,6 +294,11 @@ onMounted(async()=>{
  addEventListener('scroll',onScroll,{passive:true})
  addEventListener('resize',onScroll)
  load3d()
+ initStrata();loadStrata()
+ if(flowEl.value){
+  flowIO=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)kick()},{threshold:.02})
+  flowIO.observe(flowEl.value)
+ }
  await nextTick()
  const q=fromQuery()
  if(q){active.value=q;scrollToSection(q,'auto')}
@@ -153,6 +309,9 @@ onUnmounted(()=>{
  removeEventListener('resize',onScroll)
  cancelAnimationFrame(raf)
  clearTimeout(syncTimer)
+ if(animRaf)cancelAnimationFrame(animRaf)
+ flowIO?.disconnect()
+ playing=false
 })
 </script>
 
@@ -245,48 +404,27 @@ onUnmounted(()=>{
    <div class="vitrine animCard">
     <div class="vhead">
      <span class="spec"><i/>剖面 01 · 岩层裂隙</span>
-     <span class="tag">{{animated?'向下滚动 · 随进度显影':'三步看懂 · 形成过程'}}</span>
+     <span class="tag">{{animated?'向下滚动 · 随进度显影':'分步查看 · 可重播'}}</span>
     </div>
     <div class="stageArea art">
-     <svg class="rockSvg" viewBox="0 0 760 430" role="img" aria-label="岩层剖面示意：含铜地下水沿裂隙下渗，与含磷、铝的矿物相遇后，在裂隙中沉淀出绿松石">
-      <defs>
-       <radialGradient id="cxBg" cx="50%" cy="42%" r="82%"><stop offset="0" stop-color="#134238"/><stop offset="1" stop-color="#081f1c"/></radialGradient>
-       <linearGradient id="cxWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f5ff"/><stop offset="1" stop-color="#5fb4ec"/></linearGradient>
-       <linearGradient id="cxVein" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8efbe6"/><stop offset="1" stop-color="#19c2a8"/></linearGradient>
-       <filter id="cxGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <rect width="760" height="430" fill="url(#cxBg)"/>
-      <g fill="none" stroke-linecap="round">
-       <path v-for="n in 17" :key="n" :d="`M-30 ${-20+n*29} q120 -22 250 -3 t260 4 t290 -8`" stroke="#b39a6f" :stroke-width="13" :opacity="n%3===0?.27:n%3===1?.17:.1"/>
-      </g>
-      <g fill="none" stroke-linejoin="round" stroke-linecap="round">
-       <path d="M340 -12 L374 86 314 140 430 188 400 276 520 338 566 440" stroke="#041513" stroke-width="27"/>
-       <path d="M340 -12 L374 86 314 140 430 188" stroke="#7b6547" stroke-width="3.5" opacity=".55" transform="translate(10 1)"/>
-       <path d="M430 188 L502 136 552 174" stroke="#041513" stroke-width="15"/>
-       <path d="M400 276 L336 318 352 372" stroke="#041513" stroke-width="13"/>
-       <path d="M520 338 L604 362 640 398" stroke="#041513" stroke-width="11"/>
-      </g>
-      <circle cx="404" cy="276" r="26" fill="#8efbe6" :opacity="hot*.35" filter="url(#cxGlow)"/>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-       <path d="M346 -8 L376 86 318 140 434 190 404 274" stroke="url(#cxWater)" stroke-width="5.5" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="waterOff"/>
-       <path d="M404 274 L524 338 568 430" stroke="url(#cxVein)" stroke-width="15" opacity=".95" filter="url(#cxGlow)" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="veinOff"/>
-       <path d="M434 190 L504 140 550 176 M404 274 L340 316 354 368 M524 338 L604 364" stroke="url(#cxVein)" stroke-width="8.5" opacity=".8" filter="url(#cxGlow)" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="branchOff"/>
-      </g>
-      <circle cx="404" cy="276" r="5" fill="#e6fffa" :opacity="hot" filter="url(#cxGlow)"/>
-     </svg>
+     <div class="strata" :class="{ready:strataReady}">
+      <img class="strataPoster" :src="geo.strata" alt="" aria-hidden="true" draggable="false">
+      <canvas ref="strataCanvas" class="strataCanvas" width="1520" height="1000" role="img" aria-label="岩层剖面动画：含铜地下水沿裂隙下渗，与含磷、铝的矿物相遇，在裂隙中逐渐沉淀出绿松石矿脉"></canvas>
+     </div>
     </div>
     <div class="vfoot legendBar">
      <span><i class="sw frac"/>岩层与裂隙</span>
      <span><i class="sw water"/>含铜地下水</span>
      <span><i class="sw vein"/>绿松石沉淀带</span>
+     <button v-if="!animated" class="replay" type="button" @click="replay"><RotateCcw :size="13"/>重播</button>
     </div>
    </div>
    <div class="copy">
     <span class="eyebrow"><b>02</b>形成动画</span>
     <h2>跟着一滴水，走进岩层</h2>
-    <p class="lead">{{animated?'向下滚动，观察绿松石的形成过程。':'看一滴水从裂隙下渗，与矿物相遇，最终沉淀成绿松石。'}}</p>
-    <ol class="track">
-     <li v-for="([name,desc],i) in stages" :key="name" :class="{on:stage===i,done:stage>i}">
+    <p class="lead">{{animated?'向下滚动，观察绿松石的形成过程。':'点按下方步骤分步查看，也可以重播整段形成过程。'}}</p>
+    <ol class="track" :class="{pick:!animated}">
+     <li v-for="([name,desc],i) in stages" :key="name" :class="{on:stage===i,done:stage>i}" :role="animated?undefined:'button'" :tabindex="animated?-1:0" :aria-pressed="animated?undefined:stage===i" @click="pickStage(i)" @keydown.enter.prevent="pickStage(i)" @keydown.space.prevent="pickStage(i)">
       <span class="no">0{{i+1}}</span>
       <div><b>{{name}}</b><p>{{desc}}</p></div>
      </li>
@@ -551,16 +689,28 @@ onUnmounted(()=>{
 .flow .flowPin{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:94px 0 32px}
 .flowGrid{width:min(88%,1320px);padding:0;display:grid;grid-template-columns:1.16fr .84fr;gap:5vw;align-items:center}
 .animCard .stageArea{display:block;padding:8px 0 4px}
-.rockSvg{display:block;width:100%;height:auto;border-radius:14px}
+.strata{position:relative;width:100%;max-width:min(100%,calc((100svh - 330px) * 1.52));aspect-ratio:1520/1000;margin:0 auto;border-radius:14px;overflow:hidden;background:radial-gradient(70% 60% at 50% 45%,#1a2c2e,#0a1416);box-shadow:0 20px 36px -24px #041012cc,inset 0 0 0 1px #ffffff12;isolation:isolate}
+.strataPoster,.strataCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.strataPoster{transition:opacity .4s ease}
+.strataCanvas{opacity:0;transition:opacity .5s ease}
+.strata.ready .strataCanvas{opacity:1}
+.strata.ready .strataPoster{opacity:0}
 .legendBar{justify-content:flex-start;gap:10px 18px;flex-wrap:wrap;padding-top:4px}
 .legendBar span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#a9c9bb;letter-spacing:.03em;white-space:nowrap}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
-.sw.frac{background:#8a7a5f}
-.sw.water{background:#79beee}
-.sw.vein{background:#2ae2c1}
+.sw.frac{background:#3f575b}
+.sw.water{background:#9fdff5}
+.sw.vein{background:#33d8bc}
+.replay{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 13px;border-radius:20px;font-size:12.5px;color:#eaf6ee;background:#ffffff14;border:1px solid #ffffff2e;white-space:nowrap;transition:background .2s;cursor:pointer}
+.replay:hover{background:#ffffff26}
 .track{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--rule)}
 .track li{display:flex;gap:16px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--rule);opacity:.52;transition:opacity .35s}
 .track li.on{opacity:1}
+.track.pick li{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.track.pick li:hover{opacity:.86}
+.track.pick li:focus-visible{outline:2px solid #b5872f;outline-offset:3px;border-radius:8px}
+.track.pick li.done{opacity:.72}
+.track.pick li.done .no{background:#e3f0e7;border-color:#2b6a5870}
 .track .no{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #2b6a5840;font:normal 13px Georgia,serif;letter-spacing:.06em;color:#2b6a58;transition:background .3s,color .3s,border-color .3s}
 .track li.on .no{background:var(--green);color:#fffef9;border-color:var(--green)}
 .track b{display:block;font:700 21px var(--song);color:#123d33;margin:3px 0 4px}
@@ -666,6 +816,7 @@ onUnmounted(()=>{
  .copy .lead{max-width:none}
  .observe .vitrine,.craft .vitrine{width:100%;max-width:620px;margin:0 auto;aspect-ratio:1.08}
  .animCard{width:100%;max-width:620px;margin:0 auto}
+ .strata{max-width:100%}
  .history .head{grid-template-columns:1fr;gap:16px}
  .eras{grid-template-columns:1fr;gap:22px}
  .rail{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
