@@ -1,12 +1,644 @@
 <script setup lang="ts">
-import SiteNav from '@/components/SiteNav.vue'
+import {computed,ref,onMounted,onUnmounted,nextTick,defineAsyncComponent,watch} from 'vue'
+import {useRoute,useRouter} from 'vue-router'
+import {ArrowLeft,ArrowRight,ArrowUpRight,ArrowDown,Rotate3D,MoveHorizontal,RotateCcw} from 'lucide-vue-next'
+
+const StoneModel=defineAsyncComponent(()=>import('../components/StoneModel.vue'))
+const route=useRoute(),router=useRouter()
+
+const tabs=['原石观察','形成动画','琢磨对照','历史年表','知识问答']
+const page=computed(()=>{
+ const n=Number(route.query.view)
+ return Number.isInteger(n)&&n>=0&&n<tabs.length?n:0
+})
+
+const stages=[
+ ['下渗','含铜的酸性地下水沿着岩石裂隙向下流动。'],
+ ['相遇','水与含磷、铝的矿物接触，发生反应。'],
+ ['沉淀','含水的铜铝磷酸盐在裂隙中沉淀，逐渐形成绿松石。']
+] as const
+const dates=[
+ ['古埃及','王室佩饰','古埃及的统治者曾佩戴绿松石首饰。'],
+ ['商周时期','石上的刀痕','三千多年前，中国工匠已经开始雕琢绿松石。'],
+ ['13 世纪','名字的旅程','绿松石英文名 turquoise 源自法语中的“土耳其石”，这个称呼记录了宝石进入欧洲的贸易路径。'],
+ ['今天','从珠串到镶嵌','圆珠、弧面戒指和细小的镶嵌片，展示了工匠对材料的不同取舍。']
+] as const
+const quiz=[
+ ['绿松石只呈绿色吗？',['是','也有蓝色'],1,'绿松石的色调从草绿到天蓝都有。'],
+ ['哪一种水参与了图中矿物的形成？',['含铜的地下水','海水'],0,'地下水穿过裂隙，带来反应所需的铜。'],
+ ['古代中国的工匠是否雕琢过绿松石？',['是','否'],0,'这门技艺已有三千多年的历史。']
+] as const
+
+/* 原石观察 */
+const spin=ref(true),modelReady=ref(false),focus=ref(-1)
+const labels=['网状铁线','围岩']
+function toggle3d(){
+ spin.value=!spin.value
+ focus.value=-1
+ if(spin.value)modelReady.value=false
+}
+function fail3d(){
+ spin.value=false
+ modelReady.value=false
+}
+
+/* 形成动画 */
+const flowEl=ref<HTMLElement>(),pinEl=ref<HTMLElement>()
+const progress=ref(1)
+const stage=computed(()=>Math.min(2,Math.floor(progress.value*3)))
+const clamp01=(n:number)=>Math.min(1,Math.max(0,n))
+const waterOff=computed(()=>1-clamp01(progress.value*2.2))
+const veinOff=computed(()=>1-clamp01((progress.value-.5)*2.2))
+const branchOff=computed(()=>1-clamp01((progress.value-.56)*2.6))
+const hot=computed(()=>clamp01((progress.value-.42)*3.2))
+
+/* 琢磨对照 / 历史年表 */
+const split=ref(50),era=ref(0)
+
+/* 知识问答 */
+const q=ref(0),answer=ref(-1),score=ref(0)
+function pick(i:number){
+ if(answer.value>=0)return
+ answer.value=i
+ if(i===quiz[q.value][2])score.value++
+}
+function next(){q.value++;answer.value=-1}
+function reset(){q.value=0;answer.value=-1;score.value=0}
+
+/* 吸顶与滚动进度 */
+const masthead=ref<HTMLElement>(),stuck=ref(false)
+let raf=0
+function measure(){
+ raf=0
+ stuck.value=(masthead.value?.getBoundingClientRect().bottom??1)<=1
+ const el=flowEl.value,pin=pinEl.value
+ if(!el||!pin)return
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||innerWidth<=900){progress.value=1;return}
+ const top=parseFloat(getComputedStyle(pin).top)||0
+ const total=el.offsetHeight-innerHeight+top
+ const r=el.getBoundingClientRect()
+ progress.value=total>0?clamp01((top-r.top)/total):1
+}
+function onScroll(){if(!raf)raf=requestAnimationFrame(measure)}
+
+function scrollToView(behavior:ScrollBehavior='smooth'){
+ const el=document.getElementById('culture-views')
+ if(!el)return
+ const off=innerWidth<=900?0:66
+ const y=el.getBoundingClientRect().top+scrollY-off
+ if(y>off)scrollTo({top:y,behavior:behavior==='smooth'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':behavior})
+}
+function go(i:number){
+ if(i===page.value){scrollToView();return}
+ router.replace(i?{query:{view:String(i)}}:{query:{}})
+ nextTick(()=>{scrollToView();measure()})
+}
+watch(page,()=>nextTick(measure))
+
+ onMounted(()=>{
+ addEventListener('scroll',onScroll,{passive:true})
+ addEventListener('resize',onScroll)
+ nextTick(measure)
+ })
+onUnmounted(()=>{
+ removeEventListener('scroll',onScroll)
+ removeEventListener('resize',onScroll)
+ cancelAnimationFrame(raf)
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-purple-100 to-pink-100">
-    <SiteNav />
-    <div class="container mx-auto px-4 pt-24 pb-10 md:px-6 md:pt-20 md:pb-0">
-      <h1 class="text-2xl md:text-4xl font-bold text-center text-gray-800 mb-8">灵石文化</h1>
-    </div>
+<div class="culture" :class="{stuck}">
+<div class="masthead" ref="masthead">
+ <header class="top">
+  <RouterLink class="back" to="/"><ArrowLeft :size="17"/>返回首页</RouterLink>
+  <b class="brand">琢石寻光</b>
+  <span class="meta">文化专题 · 互动展项</span>
+ </header>
+ <section class="hero">
+  <div class="copy">
+   <span class="eyebrow">文化专题 · 绿松石</span>
+   <h1>灵石文化</h1>
+   <p class="sub">从矿物的形成，到镶嵌的技艺</p>
+   <p class="lead">一块绿松石，要先在岩层的裂隙里慢慢沉淀，才被工匠顺着纹理辨认、取料、磨圆与镶嵌。沿着五个展项，我们从一块原石出发，看它如何成为指尖上的一抹颜色。</p>
+   <span class="facts"><b>5</b> 个互动展项　·　<b>3</b> 道知识问答</span>
   </div>
+  <div class="scene">
+   <i class="under" aria-hidden="true"/>
+   <figure class="painting">
+    <img src="/stone.webp" alt="水墨山水之间立着一块绿松石原石">
+    <figcaption>灵石 · 山水意象</figcaption>
+   </figure>
+   <span class="seal" aria-hidden="true">灵石</span>
+  </div>
+ </section>
+</div>
+
+<nav class="directory" aria-label="灵石文化展项">
+ <button v-for="(t,i) in tabs" :key="t" :aria-current="page===i" @click="go(i)">{{t}}</button>
+</nav>
+
+<div id="culture-views" :key="page">
+<!-- 01 原石观察 -->
+<section v-if="page===0" class="chapter observe" aria-label="原石观察">
+ <div class="inner spread">
+  <div class="vitrine">
+   <div class="vhead">
+    <span class="spec"><i/>标本 01 · 绿松石原矿</span>
+    <span class="tag">{{spin?'三维模拟':'平面图版'}}</span>
+   </div>
+   <div class="stageArea">
+    <i class="ring" aria-hidden="true"/>
+    <template v-if="spin">
+     <img class="backdrop" :class="{gone:modelReady}" src="/ore.webp" alt="" aria-hidden="true">
+     <div class="stone3d" :class="{shown:modelReady}"><StoneModel @ready="modelReady=true" @fail="fail3d"/></div>
+    </template>
+    <template v-else>
+     <img class="flatStone" :class="{'f0':focus===0,'f1':focus===1}" src="/ore.webp" alt="绿松石原石，表面有深色网状铁线与褐色围岩" draggable="false">
+     <button v-for="(name,i) in labels" :key="name" class="hotPin" :class="['hot'+i,{on:focus===i,dim:focus>=0&&focus!==i}]" :aria-pressed="focus===i" @click="focus=focus===i?-1:i"><i/>{{name}}</button>
+    </template>
+   </div>
+   <div class="vfoot">
+    <span class="hint">{{spin?'按住石头 · 上下左右拖动旋转':(focus<0?'点击标注 · 放大观察细节':'再次点击标注 · 还原图版')}}</span>
+    <button class="toggle" @click="toggle3d"><Rotate3D :size="17"/>{{spin?'返回图版':'拖动旋转 · 3D'}}</button>
+   </div>
+  </div>
+  <div class="copy">
+   <span class="eyebrow"><b>01</b>原石观察 · 模拟模型</span>
+   <h2>把原石翻过来看看</h2>
+   <p class="lead">按住石头上下左右拖动，沿着黑色细线寻找它们的交点。绿松石表面常有围岩留下的纹路，交织成网的部分被称为铁线。</p>
+   <dl class="legend">
+    <div><dt><i class="dot rust"/>铁线</dt><dd>围岩留下的深色纹路，交织成网的部分。</dd></div>
+    <div><dt><i class="dot rim"/>围岩</dt><dd>包裹在矿体外侧的深色岩石。</dd></div>
+   </dl>
+   <div class="cta">
+    <button class="pill" @click="go(1)">沿裂隙往下看 <ArrowDown :size="18"/></button>
+    <a class="ref" href="https://www.gia.edu/turquoise-description" target="_blank" rel="noopener">参考 · GIA 绿松石介绍 <ArrowUpRight :size="15"/></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 形成动画 -->
+<section v-if="page===1" class="chapter flow" ref="flowEl" aria-label="形成动画">
+ <div class="flowPin" ref="pinEl">
+  <div class="inner flowGrid">
+   <div class="vitrine animCard">
+    <div class="vhead">
+     <span class="spec"><i/>剖面 01 · 岩层裂隙</span>
+     <span class="tag">向下滚动 · 随进度显影</span>
+    </div>
+    <div class="stageArea art">
+     <svg class="rockSvg" viewBox="0 0 760 430" role="img" aria-label="岩层剖面示意：含铜地下水沿裂隙下渗，与含磷、铝的矿物相遇后，在裂隙中沉淀出绿松石">
+      <defs>
+       <radialGradient id="cxBg" cx="50%" cy="42%" r="82%"><stop offset="0" stop-color="#134238"/><stop offset="1" stop-color="#081f1c"/></radialGradient>
+       <linearGradient id="cxWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f5ff"/><stop offset="1" stop-color="#5fb4ec"/></linearGradient>
+       <linearGradient id="cxVein" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8efbe6"/><stop offset="1" stop-color="#19c2a8"/></linearGradient>
+       <filter id="cxGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="760" height="430" fill="url(#cxBg)"/>
+      <g fill="none" stroke-linecap="round">
+       <path v-for="n in 17" :key="n" :d="`M-30 ${-20+n*29} q120 -22 250 -3 t260 4 t290 -8`" stroke="#b39a6f" :stroke-width="13" :opacity="n%3===0?.27:n%3===1?.17:.1"/>
+      </g>
+      <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+       <path d="M340 -12 L374 86 314 140 430 188 400 276 520 338 566 440" stroke="#041513" stroke-width="27"/>
+       <path d="M340 -12 L374 86 314 140 430 188" stroke="#7b6547" stroke-width="3.5" opacity=".55" transform="translate(10 1)"/>
+       <path d="M430 188 L502 136 552 174" stroke="#041513" stroke-width="15"/>
+       <path d="M400 276 L336 318 352 372" stroke="#041513" stroke-width="13"/>
+       <path d="M520 338 L604 362 640 398" stroke="#041513" stroke-width="11"/>
+      </g>
+      <circle cx="404" cy="276" r="26" fill="#8efbe6" :opacity="hot*.35" filter="url(#cxGlow)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M346 -8 L376 86 318 140 434 190 404 274" stroke="url(#cxWater)" stroke-width="5.5" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="waterOff"/>
+       <path d="M404 274 L524 338 568 430" stroke="url(#cxVein)" stroke-width="15" opacity=".95" filter="url(#cxGlow)" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="veinOff"/>
+       <path d="M434 190 L504 140 550 176 M404 274 L340 316 354 368 M524 338 L604 364" stroke="url(#cxVein)" stroke-width="8.5" opacity=".8" filter="url(#cxGlow)" pathLength="1" stroke-dasharray="1" :stroke-dashoffset="branchOff"/>
+      </g>
+      <circle cx="404" cy="276" r="5" fill="#e6fffa" :opacity="hot" filter="url(#cxGlow)"/>
+     </svg>
+    </div>
+    <div class="vfoot legendBar">
+     <span><i class="sw frac"/>岩层与裂隙</span>
+     <span><i class="sw water"/>含铜地下水</span>
+     <span><i class="sw vein"/>绿松石沉淀带</span>
+    </div>
+   </div>
+   <div class="copy">
+    <span class="eyebrow"><b>02</b>形成动画</span>
+    <h2>跟着一滴水，走进岩层</h2>
+    <p class="lead">向下滚动，观察绿松石的形成过程。</p>
+    <ol class="track">
+     <li v-for="([name,desc],i) in stages" :key="name" :class="{on:stage===i,done:stage>i}">
+      <span class="no">0{{i+1}}</span>
+      <div><b>{{name}}</b><p>{{desc}}</p></div>
+     </li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 琢磨对照 -->
+<section v-if="page===2" class="chapter tint craft" aria-label="琢磨对照">
+ <div class="inner spread">
+  <div class="vitrine">
+   <div class="vhead">
+    <span class="spec"><i/>工艺示意 · 琢磨前后</span>
+    <span class="tag">原石 {{split}}% · 成品 {{100-split}}%</span>
+   </div>
+   <div class="stageArea cmpStage">
+    <i class="ring" aria-hidden="true"/>
+    <img class="rawStone" src="/ore.webp" alt="绿松石原石" draggable="false">
+    <div class="craftDone" :style="{clipPath:`inset(0 0 0 ${split}%)`}">
+     <div class="gem" aria-hidden="true"><i/></div>
+    </div>
+    <span class="sideLabel left" v-show="split>12">原石 · 围岩与铁线</span>
+    <span class="sideLabel right" v-show="split<88">成品 · 弧面戒坠</span>
+    <div class="divider" :style="{left:split+'%'}"><span><MoveHorizontal :size="18"/></span></div>
+    <input class="cmpRange" type="range" min="0" max="100" step="1" v-model.number="split" aria-label="左右拖动分界线，对照原石与成品">
+   </div>
+   <div class="vfoot">
+    <span class="hint">左右拖动分界线，模拟取料、磨圆、抛光与包镶</span>
+   </div>
+  </div>
+  <div class="copy">
+   <span class="eyebrow"><b>03</b>琢磨对照 · 工艺示意</span>
+   <h2>从原石到弧面戒坠</h2>
+   <p class="lead">左右拖动分界线，左侧是原石，右侧模拟取料、磨圆、抛光和包镶之后的效果。</p>
+   <ol class="steps4" aria-label="从原石到成品的四道工序">
+    <li><span>01</span><b>取料</b></li>
+    <li><span>02</span><b>磨圆</b></li>
+    <li><span>03</span><b>抛光</b></li>
+    <li><span>04</span><b>包镶</b></li>
+   </ol>
+   <div class="cta">
+    <a class="ref" href="https://www.gia.edu/turquoise-description" target="_blank" rel="noopener">参考 · GIA 绿松石介绍 <ArrowUpRight :size="15"/></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 历史年表 -->
+<section v-if="page===3" class="chapter history" aria-label="历史年表">
+ <div class="inner">
+  <div class="head">
+   <div>
+    <span class="eyebrow"><b>04</b>历史年表</span>
+    <h2>同一块石头，四段不同的故事</h2>
+   </div>
+   <p>从古埃及的王室佩饰，到商周工匠刻下的刀痕，再到今天指尖上的镶嵌——绿松石的名字与用途，随着贸易和手艺一路变化。</p>
+  </div>
+  <div class="eras">
+   <ol class="rail">
+    <li v-for="([period,title],i) in dates" :key="period">
+     <button :class="{on:era===i}" :aria-pressed="era===i" @click="era=i">
+      <i class="node" aria-hidden="true"/>
+      <span class="period">{{period}}</span>
+      <b>{{title}}</b>
+     </button>
+    </li>
+   </ol>
+   <article class="eraCard" :key="era">
+    <span class="ghost" aria-hidden="true">0{{era+1}}</span>
+    <span class="period">{{dates[era][0]}}</span>
+    <h3>{{dates[era][1]}}</h3>
+    <p>{{dates[era][2]}}</p>
+    <a class="ref" href="https://www.gia.edu/turquoise-history-lore" target="_blank" rel="noopener">参考 · GIA 绿松石历史 <ArrowUpRight :size="15"/></a>
+   </article>
+  </div>
+ </div>
+</section>
+
+<!-- 05 知识问答 -->
+<section v-if="page===4" class="chapter tint quiz" aria-label="知识问答">
+ <div class="inner">
+  <div class="qcard">
+   <div class="qtop">
+    <span class="eyebrow"><b>05</b>知识问答</span>
+    <div class="dots" aria-hidden="true"><i v-for="(_,i) in quiz" :key="i" :class="{done:i<q,on:i===q}"/></div>
+   </div>
+   <template v-if="q<quiz.length">
+    <p class="count">第 {{q+1}} / {{quiz.length}} 题</p>
+    <h2 :key="q">{{quiz[q][0]}}</h2>
+    <div class="opts">
+     <button v-for="(n,i) in quiz[q][1]" :key="n" :disabled="answer>=0" :aria-pressed="answer===i"
+      :class="{chosen:answer===i,right:answer>=0&&i===quiz[q][2],wrong:answer===i&&i!==quiz[q][2]}" @click="pick(i)">{{n}}</button>
+    </div>
+    <Transition name="verdict">
+     <div v-if="answer>=0" class="verdict">
+      <p><b>{{answer===quiz[q][2]?'答对了！':'再看一下。'}}</b>{{quiz[q][3]}}</p>
+      <button class="pill" @click="next">{{q===quiz.length-1?'查看成绩':'下一题'}} <ArrowRight :size="17"/></button>
+     </div>
+    </Transition>
+   </template>
+   <template v-else>
+    <div class="result">
+     <p class="count">本轮成绩</p>
+     <p class="score"><b>{{score}}</b><span>/ {{quiz.length}} 题答对</span></p>
+     <p class="remark">{{score===quiz.length?'全部答对，你已经能读懂一块原石上的细节。':score>=2?'不错，再回到「原石观察」和「形成动画」看看，还能补上剩下的细节。':'别急，回到「原石观察」和「形成动画」里再找找答案。'}}</p>
+     <div class="cta">
+      <button class="pill" @click="reset">再答一次 <RotateCcw :size="17"/></button>
+      <button class="ghostBtn" @click="go(1)">回顾形成动画</button>
+     </div>
+    </div>
+   </template>
+  </div>
+  <p class="qnote">参考 · <a href="https://www.gia.edu/turquoise-description" target="_blank" rel="noopener">GIA 绿松石介绍 <ArrowUpRight :size="13"/></a></p>
+ </div>
+</section>
+</div>
+
+<section class="endBand">
+ <div class="inner endIn">
+  <div>
+   <span class="eyebrow">下一站</span>
+   <h2>把看见的灵石，写进纪事里</h2>
+   <p>五个展项只是一次入门的观察。回到实践路上，还有更多关于竹山、绿松石与手艺人的记录。</p>
+  </div>
+  <RouterLink class="pill light" to="/chronicles">继续浏览　琢石纪事 <ArrowRight :size="18"/></RouterLink>
+ </div>
+</section>
+</div>
 </template>
+
+<style scoped>
+.culture{background:#fffef9;color:#123d33;--green:#104e42;--gold:#9c6f24;--mist:#eaf4ed;--rule:#16443726;--muted:#47605a;--rust:#b4522c;overflow-anchor:none}
+.masthead{position:relative;background:radial-gradient(ellipse 46% 56% at 4% 4%,#f1fbf4 0%,transparent 68%),radial-gradient(ellipse 38% 50% at 96% 78%,#dcedde 0%,transparent 70%),linear-gradient(128deg,#fffef9 0%,#fbfcf4 46%,#edf6ec 100%)}
+.top{display:flex;gap:26px;align-items:center;padding:0 calc(5vw + 112px) 0 6vw;height:88px;color:#1d4c41;font-size:15px}
+.back{display:inline-flex;align-items:center;gap:8px}
+.top .brand{font:normal 26px brush,KaiTi,serif;border-left:1px solid #103f3d33;padding-left:24px;color:#123d33}
+.meta{margin-left:auto;font-size:13px;letter-spacing:.09em;color:#5a766d}
+
+.eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:14px;font-weight:600;letter-spacing:.09em;color:#2b6a58}
+.eyebrow b{font:normal 13px Georgia,serif;letter-spacing:.06em;color:#0b6a58;opacity:.8}
+.eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:#b5872f}
+
+.hero{display:grid;grid-template-columns:1.04fr .96fr;gap:5vw;align-items:center;padding:22px 6vw 46px}
+.hero h1{font:normal clamp(50px,5.4vw,92px)/1.16 var(--song);letter-spacing:.07em;color:#0f3b31;margin:12px 0 8px}
+.hero .sub{font:normal clamp(19px,1.7vw,27px)/1.5 var(--song);letter-spacing:.06em;color:var(--gold);margin:0 0 18px}
+.lead{font-size:16px;line-height:1.95;color:var(--muted);max-width:34em;margin:0}
+.facts{display:inline-block;margin-top:18px;font-size:14px;color:#5a766d;letter-spacing:.02em}
+.facts b{font:normal 19px Georgia,serif;color:#0f6b58;margin-right:2px}
+
+.scene{position:relative;padding:6px 0 14px 18px}
+.under{position:absolute;right:-14px;top:-8px;width:72%;height:78%;border-radius:22px;background:linear-gradient(160deg,#dcecdd,#c9e2d0);transform:rotate(2deg)}
+.painting{position:relative;z-index:2;display:block;margin:0;border-radius:18px;overflow:hidden;border:6px solid #fffef9;background:#e8f1e8;box-shadow:0 30px 54px -26px #0c3a2d66;transform:rotate(-1.2deg)}
+.painting img{width:100%;aspect-ratio:2.12;object-fit:cover;object-position:center 56%}
+.painting figcaption{position:absolute;right:14px;bottom:14px;color:#fff;font-size:13px;letter-spacing:.06em;white-space:nowrap;background:#06271eb5;border:1px solid #ffffff5c;backdrop-filter:blur(12px);padding:8px 14px;border-radius:30px}
+.seal{position:absolute;z-index:3;left:0;bottom:-12px;background:#ac321e;color:#fff6e4;font:700 13px/1.1 var(--song);letter-spacing:.2em;padding:11px 7px;border-radius:4px;writing-mode:vertical-rl;box-shadow:0 8px 18px -8px #5a1a1055;transform:rotate(-4deg)}
+
+.directory{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-evenly;flex-wrap:nowrap;min-height:66px;background:#fffef9f2;backdrop-filter:blur(14px);border-top:1px solid #dfe9dc;border-bottom:1px solid #dfe9dc;padding:0 5%;transition:padding-right .3s}
+@media(min-width:901px){
+ .directory{position:sticky;top:0}
+ .culture.stuck .directory{padding-right:calc(5% + 128px)}
+}
+.directory button{position:relative;padding:19px 6px;font-size:15px;color:#45655c;letter-spacing:.04em;white-space:nowrap}
+.directory button:hover{color:#0f4d40}
+.directory button[aria-current=true]{color:#0f4d40;font-weight:700}
+.directory button[aria-current=true]:after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:24px;height:3px;border-radius:3px;background:var(--green)}
+
+#culture-views{animation:viewIn .4s ease}
+.chapter{position:relative}
+.tint{background:var(--mist)}
+.inner{width:min(88%,1320px);margin:auto;padding:clamp(54px,6vw,96px) 0}
+.spread{display:grid;grid-template-columns:1.14fr .86fr;gap:5vw;align-items:center}
+.copy h2{font:700 clamp(29px,2.9vw,50px)/1.35 var(--song);letter-spacing:.02em;color:#0f3b31;margin:10px 0 18px}
+.copy .lead{max-width:34em}
+.cta{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;margin-top:30px}
+
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;border-radius:40px;font:inherit;font-size:15px;font-weight:600;letter-spacing:.03em;color:#fffef9;background:var(--green);border:1px solid var(--green);box-shadow:0 12px 26px -8px #104e4270;transition:transform .2s,background .2s,color .2s,border-color .2s}
+.pill:hover{background:#f6d784;color:#123e35;border-color:transparent;transform:translateY(-2px)}
+.pill svg{width:18px;height:18px}
+.ref{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#2b6a58}
+.ref:hover{color:#0b5b4b;text-decoration:underline;text-underline-offset:6px}
+
+/* 展台 */
+.vitrine{position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:24px;color:#eaf6ee;background:radial-gradient(78% 64% at 50% 46%,#1d6153 0%,#0f3b33 48%,#08231f 100%);box-shadow:0 38px 70px -34px #06201999,inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #ffffff12}
+.vitrine:before{content:'';position:absolute;inset:0;background-image:radial-gradient(#ffffff14 1px,transparent 1.4px);background-size:22px 22px;-webkit-mask-image:radial-gradient(62% 58% at 50% 50%,#000,transparent 78%);mask-image:radial-gradient(62% 58% at 50% 50%,#000,transparent 78%);pointer-events:none}
+.vhead{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 24px 0}
+.spec{display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.09em;color:#cfe6d8}
+.spec i{width:7px;height:7px;border-radius:50%;background:#e0b25b;box-shadow:0 0 0 4px #e0b25b26;flex:none}
+.tag{font-size:12px;letter-spacing:.08em;color:#e7d7ae;border:1px solid #ffffff2e;background:#ffffff10;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.stageArea{position:relative;z-index:1;flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+.vfoot{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 24px 20px;min-height:52px}
+.hint{font-size:13px;color:#a9c9bb;letter-spacing:.03em;line-height:1.5}
+.toggle{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:30px;font-size:13px;color:#f3fbf6;background:#ffffff14;border:1px solid #ffffff2b;transition:background .2s;white-space:nowrap}
+.toggle:hover{background:#ffffff26;color:#fff}
+.ring{grid-area:1/1;position:relative;width:58%;aspect-ratio:1;border-radius:50%;border:1px solid #e0b25b33;box-shadow:0 0 0 24px #ffffff05,0 0 90px 10px #0f514555;pointer-events:none}
+.ring:after{content:'';position:absolute;inset:7%;border-radius:50%;border:1px dashed #ffffff17}
+
+/* 01 原石观察 */
+.observe .vitrine{aspect-ratio:1.08}
+.backdrop{grid-area:1/1;height:68%;width:auto;max-width:78%;object-fit:contain;filter:drop-shadow(12px 26px 22px #0009);transition:opacity .35s;pointer-events:none;user-select:none}
+.backdrop.gone{opacity:0}
+.stone3d{position:absolute;inset:0;z-index:2;display:grid;place-items:center;opacity:0;transition:opacity .5s ease}
+.stone3d.shown{opacity:1}
+.stone3d :deep(canvas){height:92%;width:auto;max-width:88%;aspect-ratio:1}
+.flatStone{grid-area:1/1;z-index:2;height:84%;width:auto;max-width:82%;object-fit:contain;filter:drop-shadow(10px 24px 22px #0009);transition:transform .65s cubic-bezier(.22,.82,.2,1);user-select:none;pointer-events:none}
+.flatStone.f0{transform:scale(1.55);transform-origin:40% 36%}
+.flatStone.f1{transform:scale(1.5);transform-origin:78% 60%}
+.hotPin{position:absolute;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 10px;border-radius:30px;font-size:13px;color:#f4fbf7;background:#06241dd9;border:1px solid #ffffff3d;backdrop-filter:blur(8px);box-shadow:0 8px 18px -8px #000a;transition:opacity .3s,background .3s}
+.hotPin i{width:9px;height:9px;border-radius:50%;flex:none}
+.hot0{left:36%;top:31%}
+.hot0 i{background:#e06a3c;box-shadow:0 0 0 4px #b4522c33}
+.hot1{left:64%;top:62%}
+.hot1 i{background:#c9b48c;box-shadow:0 0 0 4px #c9b48c2e}
+.hotPin:hover{background:#0b3b31f2}
+.hotPin.on{background:var(--green);border-color:#ffffff5c}
+.hotPin.dim{opacity:0;pointer-events:none}
+
+.legend{margin:26px 0 0;border-top:1px solid var(--rule)}
+.legend div{display:grid;grid-template-columns:98px 1fr;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--rule)}
+.legend dt{display:inline-flex;align-items:center;gap:9px;font:700 18px var(--song);color:#123d33}
+.legend dd{margin:0;font-size:14px;line-height:1.8;color:#5a766d}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.dot.rust{background:var(--rust);box-shadow:0 0 0 4px #b4522c1f}
+.dot.rim{background:#b9a37b;box-shadow:0 0 0 4px #b9a37b24}
+
+/* 02 形成动画 */
+.flow{height:250vh}
+.flow .flowPin{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:94px 0 32px}
+.flowGrid{width:min(88%,1320px);padding:0;display:grid;grid-template-columns:1.16fr .84fr;gap:5vw;align-items:center}
+.animCard .stageArea{display:block;padding:8px 0 4px}
+.rockSvg{display:block;width:100%;height:auto;border-radius:14px}
+.legendBar{justify-content:flex-start;gap:10px 18px;flex-wrap:wrap;padding-top:4px}
+.legendBar span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#a9c9bb;letter-spacing:.03em;white-space:nowrap}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
+.sw.frac{background:#8a7a5f}
+.sw.water{background:#79beee}
+.sw.vein{background:#2ae2c1}
+.track{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--rule)}
+.track li{display:flex;gap:16px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--rule);opacity:.52;transition:opacity .35s}
+.track li.on{opacity:1}
+.track .no{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #2b6a5840;font:normal 13px Georgia,serif;letter-spacing:.06em;color:#2b6a58;transition:background .3s,color .3s,border-color .3s}
+.track li.on .no{background:var(--green);color:#fffef9;border-color:var(--green)}
+.track b{display:block;font:700 21px var(--song);color:#123d33;margin:3px 0 4px}
+.track p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
+
+/* 03 琢磨对照 */
+.craft .vitrine{aspect-ratio:1.14}
+.cmpStage{overflow:hidden}
+.rawStone{position:absolute;left:50%;top:50%;height:78%;width:auto;max-width:82%;transform:translate(-50%,-50%);filter:drop-shadow(10px 24px 22px #000a);z-index:1;pointer-events:none}
+.craftDone{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(78% 64% at 50% 46%,#1d6153 0%,#0f3b33 48%,#08231f 100%);will-change:clip-path}
+.gem{width:33%;aspect-ratio:.86;border-radius:50%;padding:7px;background:linear-gradient(140deg,#f3dca6,#b07c33 42%,#e8c680 68%,#8f6326);box-shadow:inset 0 0 0 1px #fff4cf99,0 20px 34px -14px #000c}
+.gem i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at 30% 18%,#ffffffb8,transparent 26%),radial-gradient(ellipse at 72% 92%,#052023d9,transparent 58%),url('/ore.webp') 46% 48%/290% auto;box-shadow:inset -10px -12px 22px #052023cc,inset 6px 8px 16px #b6fff22e}
+.sideLabel{position:absolute;z-index:3;bottom:14px;font-size:12px;letter-spacing:.08em;color:#e9f5ee;background:#06241d99;border:1px solid #ffffff33;padding:6px 11px;border-radius:20px;backdrop-filter:blur(8px);pointer-events:none;transition:opacity .25s;white-space:nowrap}
+.sideLabel.left{left:16px}
+.sideLabel.right{right:16px}
+.divider{position:absolute;z-index:4;top:0;bottom:0;width:0;pointer-events:none}
+.divider:before{content:'';position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fffef9cc;box-shadow:0 0 14px #0006}
+.divider span{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fffef9;color:#104e42;box-shadow:0 6px 18px #0008;transition:transform .2s}
+.cmpStage:hover .divider span{transform:translate(-50%,-50%) scale(1.06)}
+.cmpStage:has(.cmpRange:focus-visible) .divider span{outline:2px solid #e0b25b;outline-offset:3px}
+.cmpRange{position:absolute;inset:0;z-index:5;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;background:transparent;cursor:ew-resize;-webkit-appearance:none;appearance:none}
+.steps4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
+.steps4 li{display:flex;flex-direction:column;gap:5px}
+.steps4 span{font:normal 13px Georgia,serif;letter-spacing:.08em;color:var(--gold)}
+.steps4 b{font:700 19px var(--song);color:#123d33;letter-spacing:.03em}
+
+/* 04 历史年表 */
+.history .head{display:grid;grid-template-columns:1.05fr .95fr;gap:4vw;align-items:end}
+.history .head h2{font:700 clamp(29px,2.9vw,50px)/1.35 var(--song);letter-spacing:.02em;color:#0f3b31;margin:10px 0 0}
+.history .head p{margin:0;font-size:15.5px;line-height:2;color:var(--muted);max-width:34em}
+.eras{display:grid;grid-template-columns:minmax(230px,.72fr) 1fr;gap:clamp(24px,4vw,64px);margin-top:44px;align-items:start}
+.rail{list-style:none;margin:0;padding:0;position:relative}
+.rail:before{content:'';position:absolute;left:11px;top:26px;bottom:26px;width:1px;background:linear-gradient(var(--rule),#b5872f66,var(--rule))}
+.rail button{position:relative;display:grid;grid-template-columns:23px 1fr;column-gap:14px;row-gap:2px;width:100%;text-align:left;padding:17px 10px 17px 0}
+.rail .node{grid-row:1/3;align-self:center;width:11px;height:11px;border-radius:50%;background:#fffef9;border:1.5px solid #b5872f;margin-left:6px;transition:background .25s,border-color .25s,box-shadow .25s}
+.rail .period{font:normal 13px Georgia,"Songti SC",serif;letter-spacing:.1em;color:#8a6a2c}
+.rail b{font:700 clamp(19px,1.7vw,24px)/1.4 var(--song);color:#36574d;transition:color .2s}
+.rail button:hover b{color:#0f5a4a}
+.rail button.on .node{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px #104e421f}
+.rail button.on b{color:#0f3b31}
+.rail button.on .period{color:#0b6a58}
+.eraCard{position:relative;overflow:hidden;margin:0;max-width:none;border-radius:20px;background:linear-gradient(160deg,#fdfbf2,#f4f8ee);border:1px solid var(--rule);box-shadow:0 30px 54px -34px #0c3a2d55;padding:clamp(26px,3.4vw,52px);min-height:270px;animation:rise .35s ease}
+.ghost{position:absolute;right:22px;top:-8px;font:normal clamp(96px,11vw,170px)/1 Georgia,serif;color:#0f3b3110;letter-spacing:-.04em;pointer-events:none}
+.eraCard .period{display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.12em;color:var(--gold)}
+.eraCard .period:before{content:'';width:20px;height:2px;border-radius:2px;background:#b5872f}
+.eraCard h3{font:700 clamp(30px,3.2vw,50px)/1.35 var(--song);color:#0f3b31;margin:14px 0 18px}
+.eraCard p{position:relative;font-size:17px;line-height:2;color:var(--muted);max-width:30em;margin:0 0 26px}
+
+/* 05 知识问答 */
+.qcard{position:relative;max-width:900px;margin:auto;border-radius:24px;background:#fffef9;border:1px solid #dbe8de;box-shadow:0 34px 64px -40px #0c3a2d66;padding:clamp(24px,4vw,56px);overflow:hidden}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.dots{display:flex;gap:7px}
+.dots i{width:26px;height:5px;border-radius:6px;background:#d6e3d8;transition:background .3s}
+.dots i.done{background:var(--green)}
+.dots i.on{background:#d9a745}
+.count{font-size:13px;letter-spacing:.1em;color:#6a8378;margin:0}
+.qcard h2{font:700 clamp(25px,2.7vw,40px)/1.45 var(--song);color:#0f3b31;margin:8px 0 26px;animation:rise .32s ease}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.opts button{display:flex;align-items:center;justify-content:flex-start;padding:16px 20px;border-radius:14px;border:1px solid #bfd3c6;background:#fbfdf9;color:#143f35;font-size:16px;text-align:left;transition:background .2s,border-color .2s,color .2s}
+.opts button:hover:not(:disabled){border-color:var(--green);background:var(--mist);color:#0b4a3d}
+.opts button:disabled{cursor:default;opacity:.6}
+.opts button.chosen{opacity:1}
+.opts button.right{opacity:1;background:#e6f4ea;border-color:#2b8064;color:#0e4e3e;box-shadow:inset 0 0 0 1px #2b8064}
+.opts button.wrong{opacity:1;background:#fbeadf;border-color:#c4552e;color:#8a3a1f;box-shadow:inset 0 0 0 1px #c4552e}
+.verdict{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--rule)}
+.verdict p{margin:0;font-size:15px;line-height:1.85;color:var(--muted);flex:1 1 320px}
+.verdict b{color:#0f3b31;margin-right:8px}
+.verdict-enter-active,.verdict-leave-active{transition:opacity .25s,transform .25s}
+.verdict-enter-from,.verdict-leave-to{opacity:0;transform:translateY(6px)}
+.result{animation:rise .35s ease}
+.result .count{margin:0 0 4px}
+.score{display:flex;align-items:baseline;gap:12px;margin:8px 0 10px}
+.score b{font:normal clamp(72px,9vw,120px)/1 Georgia,serif;color:#0f3b31;letter-spacing:-.02em}
+.score span{font-size:16px;color:#5a766d}
+.remark{font-size:16px;line-height:1.9;color:var(--muted);max-width:30em;margin:0}
+.ghostBtn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:40px;border:1px solid #b6cbbd;font-size:14.5px;color:#1f5a4b;background:#fffef9;transition:border-color .2s,background .2s}
+.ghostBtn:hover{border-color:var(--green);background:var(--mist)}
+.qnote{text-align:center;margin:22px 0 0;font-size:13.5px;color:#6a8378}
+.qnote a{display:inline-flex;align-items:center;gap:4px;color:#2b6a58}
+.qnote a:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* 收尾 */
+.endBand{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 95% at 88% 6%,#1a5e4d,transparent 62%),#0b3b31;color:#fbfff5}
+.endIn{display:flex;align-items:center;justify-content:space-between;gap:28px 6vw;flex-wrap:wrap;padding:clamp(50px,6vw,88px) 0}
+.endBand .eyebrow{color:#bfe3cb}
+.endBand .eyebrow:before{background:#f3dc9d}
+.endBand h2{font:700 clamp(26px,2.7vw,44px)/1.4 var(--song);color:#fffdf4;margin:8px 0 12px}
+.endBand p{font-size:15px;line-height:1.9;color:#c9e0d4;max-width:36em;margin:0}
+.pill.light{background:#f6f0df;color:#104e42;border-color:transparent;box-shadow:0 14px 30px -12px #000a}
+.pill.light:hover{background:#f6d784;color:#123e35}
+
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes viewIn{from{opacity:0}}
+
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr;gap:26px;padding:10px 6vw 36px}
+ .scene{max-width:560px;padding:4px 0 12px 14px;margin-top:4px}
+ .spread,.flowGrid{grid-template-columns:1fr;gap:30px}
+ .flow{height:auto}
+ .flow .flowPin{position:static;height:auto;display:block;padding:0}
+ .flowGrid{padding:clamp(44px,8vw,72px) 0}
+ .copy .lead{max-width:none}
+ .observe .vitrine,.craft .vitrine{width:100%;max-width:620px;margin:0 auto;aspect-ratio:1.08}
+ .animCard{width:100%;max-width:620px;margin:0 auto}
+ .history .head{grid-template-columns:1fr;gap:16px}
+ .eras{grid-template-columns:1fr;gap:22px}
+ .rail{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+ .rail:before{display:none}
+ .rail li{border-top:1px solid var(--rule)}
+ .rail button{padding:14px 4px}
+}
+@media(max-width:760px){
+ .top{height:76px;font-size:14px;gap:14px;padding:0 6%}
+ .top .brand{padding-left:14px;font-size:21px}
+ .meta{display:none}
+ .directory{padding:0 2%}
+ .directory button{padding:15px 2px;font-size:12px;letter-spacing:0}
+ .directory button[aria-current=true]:after{width:18px;height:2px}
+ .inner{width:min(90%,1320px);padding:clamp(42px,9vw,64px) 0}
+ .vhead{padding:16px 16px 0}
+ .vfoot{padding:0 16px 16px;min-height:46px}
+ .hint{font-size:12px}
+ .tag{font-size:11px}
+ .spec{font-size:12px;letter-spacing:.06em}
+ .toggle{font-size:12px;padding:8px 12px}
+ .copy h2{font-size:clamp(26px,7vw,38px)}
+ .hotPin{font-size:12px;padding:6px 10px 6px 8px}
+ .hot0{left:22%;top:26%}
+ .hot1{left:56%;top:64%}
+ .sideLabel{font-size:11px;padding:5px 9px;bottom:10px}
+ .sideLabel.left{left:10px}
+ .sideLabel.right{right:10px}
+ .opts{grid-template-columns:1fr}
+ .qcard{padding:20px 16px}
+ .score b{font-size:72px}
+}
+@media(max-width:620px){
+ .hero{gap:22px;padding:6px 6% 30px}
+ .hero h1{font-size:clamp(42px,12.5vw,62px)}
+ .hero .sub{font-size:19px}
+ .lead{font-size:15px}
+ .facts{font-size:13px;margin-top:12px}
+ .painting{border-width:5px;border-radius:14px}
+ .painting figcaption{font-size:11px;padding:6px 10px;right:10px;bottom:10px}
+ .seal{left:2px;bottom:-9px;font-size:12px;padding:8px 6px}
+ .scene{padding-left:8px}
+ .observe .vitrine,.craft .vitrine{aspect-ratio:1.02}
+ .legend div{grid-template-columns:88px 1fr;gap:10px}
+ .legend dt{font-size:17px}
+ .track b{font-size:19px}
+ .steps4 b{font-size:16px}
+ .steps4 span{font-size:12px}
+ .eraCard{padding:22px 18px;min-height:0}
+ .eraCard h3{font-size:28px}
+ .eraCard p{font-size:15.5px}
+ .rail{grid-template-columns:1fr 1fr;gap:0 12px}
+ .rail b{font-size:18px}
+ .endIn{padding:46px 0}
+ .endBand .pill.light{width:100%}
+}
+@media(max-width:380px){
+ .top{gap:10px}
+ .top .brand{font-size:18px;padding-left:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .culture *{animation:none!important;transition:none!important}
+}
+</style>
+<style>
+body:has(.culture) .openNav{top:20px;right:5%;mix-blend-mode:normal;color:#103e34;background:#fffffff2;border:1px solid #103f3d14;border-radius:30px;box-shadow:0 4px 18px #092e251c;padding:11px 17px;gap:8px;transition:top .3s,background .2s}
+@media(min-width:901px){body:has(.culture.stuck) .openNav{top:10px}}
+body:has(.culture) .openNav svg{width:20px;height:20px}
+</style>

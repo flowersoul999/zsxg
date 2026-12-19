@@ -10,8 +10,14 @@ export const pages = [
 ]
 export default createRouter({
  history:createWebHashHistory(),
- routes:[...pages.map(([slug,title])=>({path:'/'+slug,name:title,component:slug==='chronicles'?()=>import('../pages/Chronicles.vue'):slug==='team'?()=>import('../pages/TeamPage.vue'):slug?Exhibit:Home})),{path:'/:pathMatch(.*)*',redirect:'/'}],
- scrollBehavior:(to,from,saved)=>saved || (to.path==='/results' && to.query.view==='survey' ? {el:'#survey',top:60} : {top:0})
+ routes:[...pages.map(([slug,title])=>({path:'/'+slug,name:title,component:slug==='chronicles'?()=>import('../pages/Chronicles.vue'):slug==='team'?()=>import('../pages/TeamPage.vue'):slug==='culture'?()=>import('../pages/CulturePage.vue'):slug?Exhibit:Home})),{path:'/:pathMatch(.*)*',redirect:'/'}],
+ scrollBehavior:(to,from,saved)=>{
+  if(saved)return saved
+  if(to.path===from.path && to.path==='/culture')return false
+  if(to.path==='/culture' && to.query.view)return {el:'#culture-views',top:innerWidth<=900?0:66}
+  if(to.path==='/results' && to.query.view==='survey')return {el:'#survey',top:60}
+  return {top:0}
+ }
 })
 
 

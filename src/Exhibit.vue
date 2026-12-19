@@ -4,7 +4,6 @@ import {useRoute} from 'vue-router'
 import Archive from './Archive.vue'
 import {poster,positions,channels,show} from './media'
 import {Download,Scan} from 'lucide-vue-next'
-import Culture from './Culture.vue'
 import Works from './Works.vue'
 import Field from './Field.vue'
 import Album from './Album.vue'
@@ -14,7 +13,6 @@ const route=useRoute()
 <template>
 <div class="banner"><div class="wrap"><RouterLink to="/" aria-label="返回封面">琢石寻光</RouterLink><h1>{{route.name}}</h1></div></div>
 <div class="wrap body">
-<Culture v-if="route.path==='/culture'"/>
 <Works v-if="route.path==='/results'"/>
 <Field v-if="route.path==='/results'"/>
 <Album v-if="route.path==='/voice'"/>
