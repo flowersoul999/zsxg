@@ -96,7 +96,7 @@ function shortDate(s?:string){const p=(s??'').split('-');return p.length===3?p[1
         <p>{{account.description}}</p>
         <dl v-if="account.metrics.length">
           <div v-for="[label,value,unit] in account.metrics" :key="label">
-            <dt>{{label}}</dt><dd>{{value}}<span>{{unit}}</span></dd>
+            <dt>{{label}}</dt><dd>{{value}}<span v-if="unit">{{unit}}</span></dd>
           </div>
         </dl>
         <p v-else>用手机 QQ 扫描团队二维码，查看空间动态。</p>
@@ -160,7 +160,7 @@ function shortDate(s?:string){const p=(s??'').split('-');return p.length===3?p[1
       <div class="band">
         <div><h2 id="press-title">媒体报道</h2><small>据团队 12 月 19 日汇报稿</small></div>
         <dl><div v-for="[value,unit,label] in coverage" :key="label">
-          <dt>{{label}}</dt><dd>{{value}}<span>{{unit}}</span></dd>
+          <dt>{{label}}</dt><dd>{{value}}<span v-if="unit">{{unit}}</span></dd>
         </div></dl>
       </div>
       <section class="featuredNews" aria-labelledby="news-title">

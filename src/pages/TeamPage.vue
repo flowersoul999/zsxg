@@ -246,7 +246,7 @@ header a:hover{color:#0b6b5b}
 header b{font:normal 26px brush,KaiTi,serif;border-left:1px solid #103f3d33;padding-left:24px;color:#123d33}
 .hero{flex:1;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.06fr);gap:4.6vw;align-items:center;padding:20px 6vw 64px}
 .eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:14px;font-weight:600;letter-spacing:.09em;color:#2b6a58}
-.eyebrow b{font:normal 13px Georgia,serif;letter-spacing:.06em;color:#0b6a58;opacity:.8}
+.eyebrow b{font:normal 13px var(--numerals);letter-spacing:.06em;color:#0b6a58;opacity:.8}
 .copy .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:#b5872f}
 h1{font:normal clamp(56px,7vw,118px)/1.2 var(--song);letter-spacing:.07em;color:#0f3b31;margin:16px 0 8px}
 h2{font:700 clamp(29px,3vw,54px)/1.4 var(--song);margin:0 0 26px}
@@ -255,7 +255,7 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .copy p{font-size:16px;line-height:1.95;max-width:34em;margin:0 0 10px}
 .cta{display:flex;align-items:center;gap:14px 26px;margin-top:30px;flex-wrap:wrap}
 .facts{font-size:14px;color:#5a766d;letter-spacing:.02em}
-.facts b{font:normal 19px Georgia,serif;color:#0f6b58;margin-right:2px}
+.facts b{font:normal 19px var(--numerals);color:#0f6b58;margin-right:2px}
 .stage{position:relative;padding:10px 0 0 34px}
 .plate{position:absolute;right:-22px;top:-14px;width:74%;height:82%;border-radius:26px;background:linear-gradient(160deg,#dcecdd,#c9e2d0);transform:rotate(2.2deg);z-index:0}
 .plate:after{content:'';position:absolute;right:26px;top:22px;width:130px;height:130px;border-radius:50%;border:1.5px solid #ffffffb0}
@@ -279,7 +279,7 @@ p{line-height:1.96;margin:14px 0;color:#47605a}
 .pips button[aria-current=true]{width:40px}
 .pips button[aria-current=true]:before{background:var(--green)}
 .pips button:hover:before{background:#6da08f}
-.count{font:normal 13px Georgia,serif;color:#5a766d;letter-spacing:.05em}
+.count{font:normal 13px var(--numerals);color:#5a766d;letter-spacing:.05em}
 .count b{font-weight:700;color:#0f4d40}
 .deckNav{display:flex;gap:8px;margin-left:auto}
 .deckNav button{width:38px;height:38px;border-radius:50%;border:1px solid #104e4233;background:#fffef9;color:var(--green)}

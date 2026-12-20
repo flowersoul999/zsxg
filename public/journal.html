@@ -36,7 +36,7 @@ main:before{content:"";position:absolute;inset:-1.25% -1.05% -2.45%;background:#
 .right:before{transform:scaleX(-1)}
 .leaf:after{opacity:.23;mix-blend-mode:multiply}
 .line{display:flex;align-items:baseline;justify-content:space-between;color:var(--ink);font:bold 1.65cqw KaiTi,serif;border-bottom:1px solid #5f847689;padding-bottom:.8cqw}
-.line b{font:italic 2.1cqw Georgia;color:var(--red)}
+.line b{font:italic 2.1cqw "Times New Roman","Liberation Serif",Tinos,serif;color:var(--red)}
 h1,h2,p{margin:0}
 h1,h2{font:normal 4.25cqw/1.25 var(--hand);color:var(--ink);margin:2.4cqw 0 1.55cqw}
 .cover{text-align:center;position:relative;z-index:1}
@@ -53,7 +53,7 @@ h1,h2{font:normal 4.25cqw/1.25 var(--hand);color:var(--ink);margin:2.4cqw 0 1.55
 .right .photo{transform:rotate(2deg)}
 .memo{margin-top:2.6cqw;background:#f7e6a9;box-shadow:.12cqw .26cqw .4cqw #90724144;padding:1.35cqw 1.8cqw;transform:rotate(-1deg);font-size:1.92cqw}
 .memo b{color:var(--red);display:block;margin-bottom:.25cqw}
-.folio{position:absolute;bottom:1.5cqw;left:4cqw;font:italic 1.4cqw Georgia;color:#766f58}
+.folio{position:absolute;bottom:1.5cqw;left:4cqw;font:italic 1.4cqw "Times New Roman","Liberation Serif",Tinos,serif;color:#766f58}
 .right .folio{left:auto;right:4cqw}
 .route{width:100%;display:block;height:6.5cqw;margin-top:.65cqw;color:var(--ink)}
 dialog{border:0;background:var(--paper);color:var(--ink);padding:24px;width:min(420px,92vw);border-radius:8px}
@@ -208,7 +208,7 @@ main:before{background:#1e3546;border-color:#142732;outline-color:#c5a472;box-sh
 .cloth:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 10%,#fff6d010 37%,transparent 60%,#030d1b15);opacity:var(--gleam,.6)}
 #case .lining{position:absolute;inset:0;border-radius:1.6cqw .4cqw .4cqw 1.6cqw;background:linear-gradient(90deg,#102335,#263f55 5%,#1e3546 91%,#0a2033);transform:rotateY(180deg) translateZ(1px);backface-visibility:hidden;box-shadow:inset 0 0 0 .64cqw #1e3546,inset 0 0 0 .78cqw #b99a69}
 .foil{position:absolute;inset:0 5.1cqw 0 4.4cqw;text-align:center;color:#f8da97;filter:drop-shadow(0 1px 0 #07172b)}
-.foil .year{position:absolute;top:9%;left:0;right:0;font:1.72cqw Georgia,serif;letter-spacing:.35em;padding-left:.35em}
+.foil .year{position:absolute;top:9%;left:0;right:0;font:1.72cqw "Times New Roman","Liberation Serif",Tinos,serif;letter-spacing:.35em;padding-left:.35em}
 .year:before,.year:after{content:"";display:inline-block;width:4cqw;vertical-align:middle;border-top:1px solid #e7be76;margin:0 1.3cqw}
 .foil strong{position:absolute;inset:17% 0 auto;font:normal 8.25cqw/1.2 var(--hand);letter-spacing:.05em;padding-left:.05em;background:linear-gradient(115deg,#e0ae55 3%,#fff0ad 39%,#dba655 62%,#fbe5a7 83%);background-clip:text;color:transparent}
 .foil .subtitle{position:absolute;inset:35% 0 auto;font:2cqw KaiTi,STKaiti,serif;letter-spacing:.25em;padding-left:.25em}
@@ -519,7 +519,7 @@ function stamp(i,date){
   'M22 46L18 36 31 24 55 27 63 42 48 49ZM18 36L36 39 31 24M36 39L55 27M36 39L48 49',
   'M15 45Q41 42 64 45M22 45V32H57V45M15 32Q30 34 40 22Q50 34 65 32L58 36H22ZM34 45V37H46V45'
  ]
- return '<svg class="postmark" aria-hidden="true" viewBox="0 0 155 84" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="40" cy="41" r="37"/><circle cx="40" cy="41" r="33" stroke-dasharray="1.3 2"/><path stroke-linejoin="round" d="'+shapes[(i-1)%4]+'"/><text x="40" y="61" fill="currentColor" stroke="none" font-family="Georgia" font-weight="bold" text-anchor="middle" font-size="11">'+(i===13?'2026':date)+'</text>'+[30,39,48].map(y=>'<path d="M77 '+y+'q15 -7 34 0t37 0"/>').join('')+'</svg>'
+ return '<svg class="postmark" aria-hidden="true" viewBox="0 0 155 84" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="40" cy="41" r="37"/><circle cx="40" cy="41" r="33" stroke-dasharray="1.3 2"/><path stroke-linejoin="round" d="'+shapes[(i-1)%4]+'"/><text x="40" y="61" fill="currentColor" stroke="none" font-family="Times New Roman, Liberation Serif, Tinos, serif" font-weight="bold" text-anchor="middle" font-size="11">'+(i===13?'2026':date)+'</text>'+[30,39,48].map(y=>'<path d="M77 '+y+'q15 -7 34 0t37 0"/>').join('')+'</svg>'
 }
 function panorama(i){
  const [key,title]=panoramas[i]

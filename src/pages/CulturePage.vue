@@ -600,7 +600,7 @@ onUnmounted(()=>{
 .meta{margin-left:auto;font-size:13px;letter-spacing:.09em;color:#5a766d}
 
 .eyebrow{display:inline-flex;align-items:center;gap:11px;font-size:14px;font-weight:600;letter-spacing:.09em;color:#2b6a58}
-.eyebrow b{font:normal 13px Georgia,serif;letter-spacing:.06em;color:#0b6a58;opacity:.8}
+.eyebrow b{font:normal 13px var(--numerals);letter-spacing:.06em;color:#0b6a58;opacity:.8}
 .eyebrow:before{content:'';width:22px;height:2px;border-radius:2px;background:#b5872f}
 
 .hero{display:grid;grid-template-columns:1.04fr .96fr;gap:5vw;align-items:center;padding:22px 6vw 46px}
@@ -608,7 +608,7 @@ onUnmounted(()=>{
 .hero .sub{font:normal clamp(19px,1.7vw,27px)/1.5 var(--song);letter-spacing:.06em;color:var(--gold);margin:0 0 18px}
 .lead{font-size:16px;line-height:1.95;color:var(--muted);max-width:34em;margin:0}
 .facts{display:inline-block;margin-top:18px;font-size:14px;color:#5a766d;letter-spacing:.02em}
-.facts b{font:normal 19px Georgia,serif;color:#0f6b58;margin-right:2px}
+.facts b{font:normal 19px var(--numerals);color:#0f6b58;margin-right:2px}
 
 .scene{position:relative;padding:6px 0 14px 18px}
 .under{position:absolute;right:-14px;top:-8px;width:72%;height:78%;border-radius:22px;background:linear-gradient(160deg,#dcecdd,#c9e2d0);transform:rotate(2deg)}
@@ -711,7 +711,7 @@ onUnmounted(()=>{
 .track.pick li:focus-visible{outline:2px solid #b5872f;outline-offset:3px;border-radius:8px}
 .track.pick li.done{opacity:.72}
 .track.pick li.done .no{background:#e3f0e7;border-color:#2b6a5870}
-.track .no{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #2b6a5840;font:normal 13px Georgia,serif;letter-spacing:.06em;color:#2b6a58;transition:background .3s,color .3s,border-color .3s}
+.track .no{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid #2b6a5840;font:normal 13px var(--numerals);letter-spacing:.06em;color:#2b6a58;transition:background .3s,color .3s,border-color .3s}
 .track li.on .no{background:var(--green);color:#fffef9;border-color:var(--green)}
 .track b{display:block;font:700 21px var(--song);color:#123d33;margin:3px 0 4px}
 .track p{margin:0;font-size:14.5px;line-height:1.85;color:var(--muted)}
@@ -734,7 +734,7 @@ onUnmounted(()=>{
 .cmpRange{position:absolute;inset:0;z-index:5;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;background:transparent;cursor:ew-resize;-webkit-appearance:none;appearance:none}
 .steps4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
 .steps4 li{display:flex;flex-direction:column;gap:5px}
-.steps4 span{font:normal 13px Georgia,serif;letter-spacing:.08em;color:var(--gold)}
+.steps4 span{font:normal 13px var(--numerals);letter-spacing:.08em;color:var(--gold)}
 .steps4 b{font:700 19px var(--song);color:#123d33;letter-spacing:.03em}
 
 /* 04 历史年表 */
@@ -746,14 +746,14 @@ onUnmounted(()=>{
 .rail:before{content:'';position:absolute;left:11px;top:26px;bottom:26px;width:1px;background:linear-gradient(var(--rule),#b5872f66,var(--rule))}
 .rail button{position:relative;display:grid;grid-template-columns:23px 1fr;column-gap:14px;row-gap:2px;width:100%;text-align:left;padding:17px 10px 17px 0}
 .rail .node{grid-row:1/3;align-self:center;width:11px;height:11px;border-radius:50%;background:#fffef9;border:1.5px solid #b5872f;margin-left:6px;transition:background .25s,border-color .25s,box-shadow .25s}
-.rail .period{font:normal 13px Georgia,"Songti SC",serif;letter-spacing:.1em;color:#8a6a2c}
+.rail .period{font:normal 13px var(--numerals), "Songti SC";letter-spacing:.1em;color:#8a6a2c}
 .rail b{font:700 clamp(19px,1.7vw,24px)/1.4 var(--song);color:#36574d;transition:color .2s}
 .rail button:hover b{color:#0f5a4a}
 .rail button.on .node{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px #104e421f}
 .rail button.on b{color:#0f3b31}
 .rail button.on .period{color:#0b6a58}
 .eraCard{position:relative;overflow:hidden;margin:0;max-width:none;border-radius:20px;background:linear-gradient(160deg,#fdfbf2,#f4f8ee);border:1px solid var(--rule);box-shadow:0 30px 54px -34px #0c3a2d55;padding:clamp(26px,3.4vw,52px);min-height:270px;animation:rise .35s ease}
-.ghost{position:absolute;right:22px;top:-8px;font:normal clamp(96px,11vw,170px)/1 Georgia,serif;color:#0f3b3110;letter-spacing:-.04em;pointer-events:none}
+.ghost{position:absolute;right:22px;top:-8px;font:normal clamp(96px,11vw,170px)/1 var(--numerals);color:#0f3b3110;letter-spacing:-.04em;pointer-events:none}
 .eraCard .period{display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.12em;color:var(--gold)}
 .eraCard .period:before{content:'';width:20px;height:2px;border-radius:2px;background:#b5872f}
 .eraCard h3{font:700 clamp(30px,3.2vw,50px)/1.35 var(--song);color:#0f3b31;margin:14px 0 18px}
@@ -783,7 +783,7 @@ onUnmounted(()=>{
 .result{animation:rise .35s ease}
 .result .count{margin:0 0 4px}
 .score{display:flex;align-items:baseline;gap:12px;margin:8px 0 10px}
-.score b{font:normal clamp(72px,9vw,120px)/1 Georgia,serif;color:#0f3b31;letter-spacing:-.02em}
+.score b{font:normal clamp(72px,9vw,120px)/1 var(--numerals);color:#0f3b31;letter-spacing:-.02em}
 .score span{font-size:16px;color:#5a766d}
 .remark{font-size:16px;line-height:1.9;color:var(--muted);max-width:30em;margin:0}
 .ghostBtn{display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border-radius:40px;border:1px solid #b6cbbd;font-size:14.5px;color:#1f5a4b;background:#fffef9;transition:border-color .2s,background .2s}
