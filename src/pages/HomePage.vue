@@ -7,6 +7,7 @@ import {stops,picture,shot,shotSet,read,dayLink,achievements,group,film,featured
 import Ridge from '../Ridge.vue'
 import PhotoShow from '../PhotoShow.vue'
 const base=import.meta.env.BASE_URL
+const heroReady=ref(false)
 const lead=posts[featured.lead]
 const selected=ref(9)
 const point=computed(()=>stops[selected.value])
@@ -65,7 +66,12 @@ function track(){current.value=Math.round(rail.value!.scrollLeft/step())}
 <template>
 <div class="landing">
 <section class="summer">
-<picture><source :srcset="base+'team-summer-760.webp'" type="image/webp" media="(max-width:760px)"><img class="heroImage" :src="base+'team-summer-1600.webp'" alt="林荫道上的琢石寻光团队主题插画" width="1600" height="800" fetchpriority="high" decoding="async"></picture>
+<picture>
+  <source :srcset="base+'team-summer.webp'" type="image/webp" media="(max-width:760px)">
+  <img class="heroImage" :class="{ready:heroReady}" :src="base+'team-summer-1600.webp'"
+    alt="林荫道上的琢石寻光团队主题插画" width="1600" height="800" fetchpriority="high"
+    decoding="async" @load="heroReady=true" @error="heroReady=false">
+</picture>
 <div class="marks"><img :src="base+'huat.webp'" alt="湖北汽车工业学院校徽" width="180" height="180"><img :src="base+'team.webp'" alt="琢石寻光队徽" width="180" height="170"><img class="svc" :src="base+'service.webp'" alt="三下乡社会实践活动" width="180" height="129"></div>
 <div class="title"><h1>琢石寻光<span>社会实践团</span></h1><p>探寻绿松石文化密码，赋能乡村特色产业发展</p><p class="meta" ref="meta"><span>2026 暑期社会实践</span><span><i aria-hidden="true">·</i>湖北十堰</span><span><i aria-hidden="true">·</i>竹山县绿松石产业调研</span></p></div>
 <div class="explore">

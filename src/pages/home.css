@@ -86,7 +86,9 @@ time{margin:16px 0 6px}
 }
 @media(max-width:760px){
 .marks{padding:0;top:18px;gap:9px}.marks img{height:44px}
-.heroImage{object-position:58% center}
+.summer{background-image:url('/team-summer-760.webp');background-size:cover;background-position:58% center}
+.heroImage{object-position:58% center;opacity:0;transition:opacity .35s ease}
+.heroImage.ready{opacity:1}
 h1{font-size:19vw}h1 span{display:block;font-size:11vw;margin-top:9px}
 .title{top:27%;padding:0 4%}
 .title p{font-size:14px;letter-spacing:.03em}
