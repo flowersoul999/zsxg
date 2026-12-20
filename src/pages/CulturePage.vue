@@ -568,7 +568,7 @@ onUnmounted(()=>{
    </article>
   </div>
   <div class="zsFoot">
-   <p>走访与问卷的研究设计、样本口径和局限说明已整理在成果页；访谈的整理方式与授权范围见人物访谈栏目。</p>
+   <p>走访与问卷的研究设计、样本口径和局限说明已整理在成果页；人物访谈见人物访谈栏目。</p>
    <div class="cta">
     <RouterLink class="pill" to="/results?view=research">查看调研设计与口径 <ArrowUpRight :size="17"/></RouterLink>
     <RouterLink class="ref" to="/chronicles?view=voices">读人物访谈 <ArrowUpRight :size="15"/></RouterLink>

@@ -207,18 +207,11 @@ watch(()=>route.fullPath,()=>{
 <div class="voiceMeta"><span class="tag">{{story.edited?'编辑整理':'原话实录'}}</span><time>{{story.date}}</time><span>{{story.place}}</span><span>{{story.role}}</span></div>
 <h2>{{story.title}}</h2>
 <div v-for="[title,note] in story.notes" :key="title"><h3>{{title}}</h3><p>{{note}}</p></div>
-<div class="quoteBox">
-<strong>{{story.edited?'受访者原话与影音资料 · 待补充':'受访者原话'}}</strong>
-<template v-if="story.quotes.length"><blockquote v-for="(q,i) in story.quotes" :key="i">“{{q}}”</blockquote></template>
-<p v-else class="noQuote">现阶段公开材料为公众号推文的{{story.edited?'编辑整理稿，采用第三人称转述':'记录'}}，未收录受访者逐字原话，影音资料亦未提供。</p>
-<p class="auth"><b>授权范围：</b>{{story.authorization}}</p>
-</div>
 <div class="voiceLinks">
 <RouterLink class="pill" :to="voiceLink(story.post)">阅读走访记录 <ArrowUpRight/></RouterLink>
 <RouterLink v-if="voice===1" :to="voiceLink(2)">工作室交流 ↗</RouterLink>
 </div>
 </div></section>
-<p class="voiceFoot">以上人物访谈均标注整理方式与授权范围：编辑整理稿与受访者原话分开展示，未获得授权的姓名、原话与影像不进入公开页面。</p>
 </section>
 <div class="foot"><span>湖北汽车工业学院　·　2026 暑期社会实践</span><button type="button" @click="go('posts')">全部 {{library.length}} 篇推文 <ArrowRight/></button></div>
 </template>
@@ -363,15 +356,8 @@ article .back{display:inline-block;margin-bottom:12px}
 .voiceMeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:13.5px;color:#5b6f61}
 .voiceMeta .tag{color:#7a4b1d;background:#f3e4c4;border-radius:20px;padding:3px 11px;font-size:12.5px;letter-spacing:.06em}
 .voiceMeta time{font-weight:600;color:#2b6a58}
-.quoteBox{margin:18px 0 4px;padding:16px 20px;border:1px dashed #c9bd9e;border-radius:14px;background:#fffef9cc}
-.quoteBox strong{display:block;font-size:13.5px;letter-spacing:.08em;color:#7a6230;margin-bottom:6px}
-.quoteBox .noQuote{font-size:14px;line-height:1.85;color:#566a60;margin:0 0 6px}
-.quoteBox blockquote{margin:8px 0;padding-left:14px;border-left:2px solid #b5872f;font-size:15px;line-height:1.9;color:#26443a}
-.quoteBox .auth{font-size:13.5px;line-height:1.8;color:#5f746c;margin:6px 0 0}
-.quoteBox .auth b{color:#2b6a58;font-weight:600}
 .voiceLinks{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:12px}
 .voiceLinks a:not(.pill){font-size:14px;color:var(--pine)}
-.voiceFoot{font-size:13.5px;line-height:1.8;color:#6a7e70;margin-top:22px;padding-top:14px;border-top:1px dashed #cfc4a6}
 @media(max-width:1000px){
  .spread,.grid{grid-template-columns:1fr 1fr;gap:24px}
  .spread img{aspect-ratio:1}
