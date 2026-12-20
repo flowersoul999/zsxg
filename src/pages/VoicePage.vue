@@ -5,6 +5,7 @@ import {ArrowLeft,ArrowUpRight,ArrowRight,Download,Expand,QrCode,Play,X,ChevronD
 import Album from '../Album.vue'
 import {poster,posterCard,channels,positions,show,posterMeta} from '../media'
 import {accounts,coverage,reports} from '../press'
+import featuredPress from '../featuredPress.json'
 import {film,shot} from '../homeData'
 
 const base=import.meta.env.BASE_URL
@@ -48,6 +49,15 @@ const account=computed(()=>accounts[active.value])
 const qr=computed(()=>channels.indexOf(account.value.channel))
 const latestPost=computed(()=>latest[account.value.channel])
 const ownReports=reports.filter(r=>r.kind==='原创')
+const outlets=['中青网','中国报道','中华网','湖北日报']
+const selectedOutlet=ref('')
+const allFeatured=ref(false)
+// 每家优先展示一篇，再按发布日期列出其余报道。
+const leads=outlets.flatMap(name=>featuredPress.filter(r=>r.outlet===name).slice(0,1))
+const highlights=computed(()=>{
+  if(selectedOutlet.value)return featuredPress.filter(r=>r.outlet===selectedOutlet.value)
+  return allFeatured.value?[...leads,...featuredPress.filter(r=>!leads.includes(r))]:leads
+})
 const synd=reports.find(r=>r.kind==='转载')
 const sites=synd?.links??[]
 const expanded=ref(false)
@@ -153,6 +163,24 @@ function shortDate(s?:string){const p=(s??'').split('-');return p.length===3?p[1
           <dt>{{label}}</dt><dd>{{value}}<span>{{unit}}</span></dd>
         </div></dl>
       </div>
+      <section class="featuredNews" aria-labelledby="news-title">
+        <div class="newsHeading">
+          <h3 id="news-title">重点媒体报道</h3>
+          <div role="group" aria-label="筛选重点媒体">
+            <button v-for="name in ['',...outlets]" :key="name" :aria-pressed="selectedOutlet===name"
+              @click="selectedOutlet=name;allFeatured=false">{{name||'综合'}}</button>
+          </div>
+        </div>
+        <div id="newsItems" aria-live="polite">
+          <a v-for="item in highlights" :key="item.url" :href="item.url" target="_blank" rel="noopener noreferrer">
+            <b>{{item.outlet}}</b><time :datetime="item.date">{{item.date}}</time>
+            <span>{{item.title}}</span><ArrowUpRight :size="18"/>
+          </a>
+        </div>
+        <button v-if="!selectedOutlet" class="newsToggle" :aria-expanded="allFeatured" aria-controls="newsItems" @click="allFeatured=!allFeatured">
+          {{allFeatured?'收起报道':'查看全部 '+featuredPress.length+' 篇报道'}} <ChevronDown :size="16"/>
+        </button>
+      </section>
       <div class="pressSpread">
         <div v-if="synd" class="story">
           <h3>媒体转载</h3>

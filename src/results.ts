@@ -3,10 +3,22 @@ export const metrics = [
   ['506','份','有效问卷'], ['9','场','访谈'], ['8','个','实践点位'], ['4','场','培训会']
 ]
 
-export const honors = [
+export type Honor={
+  title:string
+  event:string
+  recipient:string
+  image?:string       // 有证书图时填 public/honors/<image>.jpg；未颁发证书的荣誉留空
+  note?:string        // 无证书时的如实说明
+}
+const lingyan='教育部新时代高校「智驱领航 固本铸魂」育人共同体 · 2026 年度「百人领雁」专项社会实践'
+export const honors:Honor[] = [
   { title:'全国百强团队', event:'2026 南风窗「调研中国」青年领导力公益计划', recipient:'琢石寻光社会实践团', image:'top100' },
   { title:'优秀实践团队', event:'2026 年度「百人领雁」专项社会实践', recipient:'琢石寻光社会实践团', image:'team' },
-  { title:'优秀实践标兵', event:'2026 年度「百人领雁」专项社会实践', recipient:'郑博文', image:'model' }
+  { title:'优秀实践标兵', event:'2026 年度「百人领雁」专项社会实践', recipient:'郑博文', image:'model' },
+  { title:'优秀调研报告', event:lingyan, recipient:'琢石寻光社会实践团', image:'report' },
+  { title:'优秀宣传报道', event:lingyan, recipient:'琢石寻光社会实践团', image:'press' },
+  { title:'优秀指导老师', event:'获奖信息待团队核对', recipient:'团队指导教师',
+    note:'该项荣誉未颁发证书图片，依据团队获奖记录收录；获奖教师名单与赛事归属待团队核对。' }
 ]
 
 export const stories = [

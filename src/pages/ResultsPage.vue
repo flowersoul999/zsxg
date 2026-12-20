@@ -7,10 +7,12 @@ import {show, poster} from '../media'
 
 const base = import.meta.env.BASE_URL
 const selection = ref(0)
-const honor = computed(() => honors[selection.value])
-const certificate = computed(() => base+'honors/'+honor.value.image+'.jpg')
+const certificates = honors.filter(item => item.image)
+const mentions = honors.filter(item => !item.image)
+const honor = computed(() => certificates[selection.value])
+const certificate = computed(() => honor.value ? base+'honors/'+honor.value.image+'.jpg' : '')
 function enlarge() {
-  show('image', 0, certificate.value, honor.value.title+' · '+honor.value.recipient)
+  if(certificate.value)show('image', 0, certificate.value, honor.value.title+' · '+honor.value.recipient)
 }
 </script>
 
@@ -44,14 +46,14 @@ function enlarge() {
     <div class="sheet showcase">
       <div>
         <h2><Award :size="33"/>获奖荣誉</h2>
-        <p>团队入选南风窗「调研中国」全国百强，并在「百人领雁」专项社会实践中获得 5 项荣誉。</p>
-        <div class="awards">
-          <button v-for="(item,i) in honors" :key="item.image" :aria-pressed="selection===i" @click="selection=i">
+        <p>团队入选南风窗「调研中国」全国百强，并在「百人领雁」专项社会实践中获得多项荣誉。<span v-for="item in mentions" :key="item.title">{{item.recipient}}获评「{{item.title}}」。</span></p>
+        <div v-if="certificates.length" class="awards">
+          <button v-for="(item,i) in certificates" :key="item.title" :aria-pressed="selection===i" @click="selection=i">
             <span>{{item.title}}<em>{{item.recipient}}</em></span><ArrowRight :size="19"/>
           </button>
         </div>
       </div>
-      <figure aria-live="polite">
+      <figure v-if="certificate" aria-live="polite">
         <button class="frame" @click="enlarge" :aria-label="'放大'+honor.title+'证书'">
           <img :key="certificate" :src="certificate" :alt="honor.title+'证书'">
           <span><Expand :size="15"/>放大</span>
