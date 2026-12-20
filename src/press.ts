@@ -1,7 +1,3 @@
-/* 山海传音 · 第三方报道与传播数据
- * 团队交接媒体清单与取数截图后，按下列字段填入即可在页面出现对应栏目。
- * 没有数据的栏目保持空数组，界面会给出如实说明，不显示模拟数字。 */
-
 export type Report={
  outlet:string          // 媒体名称
  title:string           // 文章标题
@@ -15,20 +11,25 @@ export type Report={
 
 export const reports:Report[]=[]
 
-export type ChannelStat={
- platform:'微信公众号'|'抖音'|'小红书'|'QQ'
- posts?:number          // 发布数
- reads?:number          // 阅读量
- plays?:number          // 播放量
- likes?:number          // 互动量（点赞/评论/收藏，按平台口径）
- asOf:string            // 取数日期
- source:string          // 数据来源说明
-}
+// 账号截图与团队补充数据。公众号的昨日阅读和分享不计入累计量。
+export const accounts = [
+  {channel:'小红书', label:'小红书', name:'琢石寻光', handle:'小红书号 63572997908',
+   color:'#c33343', photo:'9-1', caption:'博物馆研学', description:'从博物馆展柜里的松石饰品，到工作室里的雕刻细节，跟着图文笔记看竹山。',
+   metrics:[['笔记','10','篇'],['粉丝','9','人'],['获赞与收藏','59','次']]},
+  {channel:'抖音', label:'抖音', name:'琢石寻光', handle:'抖音号 69220796871',
+   color:'#292c40', photo:'9-5', caption:'走进生产车间', description:'跟着镜头走进竹山的街巷与车间，看看一块原石如何慢慢显出形状。',
+   metrics:[['作品','12','个'],['粉丝','28','人'],['获赞','436','次']]},
+  {channel:'公众号', label:'微信公众号', name:'琢石寻Guang', handle:'微信公众号',
+   color:'#08704e', photo:'7-0', caption:'档案馆文化课堂', description:'从拜访雕刻匠人到给孩子们讲松石故事，每一站都有队员写下的现场手记。',
+   metrics:[['已发表','10','篇'],['关注者','21','人']]},
+  {channel:'QQ', label:'QQ空间', name:'琢石寻光', handle:'QQ空间',
+   color:'#14699b', photo:'0-3', caption:'实践团合影', description:'在 QQ 空间看队员们的实践日常，和我们一起回到出发的那一天。',
+   metrics:[['说说','16','条'],['相册','185',''],['访客','1189','']]}
+]
 
-export const stats:ChannelStat[]=[]
-
-export const statRules=[
- ['阅读量 / 播放量','按平台分别统计，注明取数日期；跨平台累计不表述为独立触达人数。'],
- ['互动量','点赞、评论、收藏等合并或分列时注明口径，不做跨平台直接相加。'],
- ['刊发统计','原创稿件数与媒体转载次数分列，按可核实链接登记。'],
-] as const
+// 12 月 19 日汇报稿，平台中稿量为分项，不能与总量相加。
+export const coverage = [
+  ['500','余篇','累计曝光有效稿件'],
+  ['11','篇','国家级平台中稿'],
+  ['60','余篇','省市级平台中稿']
+]
