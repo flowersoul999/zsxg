@@ -4,6 +4,7 @@ import {ArrowDown,ArrowUpRight,ArrowLeft,ArrowRight,Scan,Play} from 'lucide-vue-
 import {channels,show} from '../media'
 import posts from '../posts.json'
 import {stops,picture,shot,shotSet,read,dayLink,achievements,group,film,featured} from '../homeData'
+import {studentCount} from '../people'
 import Ridge from '../Ridge.vue'
 import PhotoShow from '../PhotoShow.vue'
 const base=import.meta.env.BASE_URL
@@ -16,7 +17,7 @@ const stats=ref<HTMLElement>(),rail=ref<HTMLElement>(),meta=ref<HTMLElement>()
 const current=ref(0)
 const metrics=[
  ['实践天数',18,'天','推文记载的活动日，含筹备'],
- ['团队成员',15,'名','学生成员，另有 6 位导师与顾问'],
+ ['团队成员',studentCount,'名','学生成员，另有 6 位导师与顾问'],
  ['走访单位','10+','处','麻家渡商户、华周壹兰、博物馆等走访点'],
  ['有效问卷',500,'份','两轮问卷合计'],
  ['原创作品',posts.length,'篇','本站收录的原创推文']

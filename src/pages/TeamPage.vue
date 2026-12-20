@@ -2,7 +2,7 @@
 import {ref,computed,nextTick,onMounted,onUnmounted,watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {ArrowLeft,ArrowRight,ArrowUpRight,Expand,Download,X,Plus,ChevronLeft,ChevronRight} from 'lucide-vue-next'
-import {people,filters,sheets} from '../people'
+import {people,filters,sheets,studentCount} from '../people'
 import {picture,read} from '../homeData'
 import {poster,posterCard,show,channels,positions} from '../media'
 import posts from '../posts.json'
@@ -152,10 +152,10 @@ async function profile(i:number,lead=showingLeads.value){
 <h1>寻光团队</h1>
 <h2>琢一方美石，寻时代之光</h2>
 <p>我们是琢石寻光社会实践团。「琢」是匠人顺着石纹一刀一刀地雕刻，「寻光」是我们沿着这门手艺，去认识竹山的人与生活。</p>
-<p>这个夏天，15 名学生在导师、专家和指导老师的支持下，从十堰走进竹山。我们想弄清一件绿松石作品如何从工作台走向市场，也想让更多人听见背后的故事。</p>
+<p>这个夏天，{{studentCount}} 名学生在导师、专家和指导老师的支持下，从十堰走进竹山。我们想弄清一件绿松石作品如何从工作台走向市场，也想让更多人听见背后的故事。</p>
 <div class="cta">
 <button class="pill" @click="jump(3)">认识团队成员 <ArrowUpRight :size="18"/></button>
-<span class="facts"><b>15</b> 名队员　·　<b>6</b> 位导师与顾问</span>
+<span class="facts"><b>{{studentCount}}</b> 名队员　·　<b>6</b> 位导师与顾问</span>
 </div>
 </div>
 <div class="stage">
